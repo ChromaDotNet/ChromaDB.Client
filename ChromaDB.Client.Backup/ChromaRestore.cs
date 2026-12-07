@@ -11,7 +11,10 @@ public static partial class ChromaBackup
 	/// Writes the collections of a backup into the database of the client, as the copy command of the CLI writes a source into its
 	/// target. Every collection that exists on the server is compared first, and nothing is written before: a collection that is
 	/// the same stays as it is; one that is not follows <c>Existing</c>, and with <c>Fail</c> the restore throws before any write.
-	/// A collection that does not exist is created with the schema and the metadata of the backup, and gets every record.
+	/// A collection that does not exist is created with the schema and the metadata of the backup, and gets every record. A collection
+	/// that the server rejects, such as one with sparse vector indexes on a single Chroma server, does not stop the others: they are
+	/// written, and then the restore throws a <c>ChromaRestoreException</c> with every collection, the rejected ones with the answer of
+	/// the server.
 	/// </summary>
 	/// <param name="client">The client of the server, with the tenant and the database to restore into.</param>
 	/// <param name="path">The file of the backup.</param>
@@ -57,11 +60,22 @@ public static partial class ChromaBackup
 			throw new InvalidOperationException($"Collections of the backup exist on the server and are not the same, so nothing was written: {string.Join("; ", refused)}. Restore them with Resume or Force.");
 		}
 		var results = new List<ChromaRestoreCollection>();
+		ChromaException? firstRejected = null;
 		foreach (var (entry, comparison, existing) in plans)
 		{
-			results.Add(await RestoreCollection(client, zip, entry, comparison, existing, options.BatchSize, progress, cancellationToken).ConfigureAwait(false));
+			try
+			{
+				results.Add(await RestoreCollection(client, zip, entry, comparison, existing, options.BatchSize, progress, cancellationToken).ConfigureAwait(false));
+			}
+			// An answer of the server that rejects the collection: the restore goes on with the others, and throws at the end.
+			catch (ChromaException ex) when (ex.StatusCode is not null)
+			{
+				firstRejected ??= ex;
+				results.Add(new(entry.Name, false, false, 0, 0, 0, 0, rejected: ex.Message));
+			}
 		}
-		return new(results);
+		var result = new ChromaRestoreResult(results);
+		return firstRejected is null ? result : throw new ChromaRestoreException(result, firstRejected);
 	}
 
 	private static async Task<ChromaRestoreCollection> RestoreCollection(ChromaClient client, ZipArchive zip, ManifestCollection entry, Comparison comparison, ChromaRestoreExisting? existing, int batchSize, IProgress<ChromaBackupProgress>? progress, CancellationToken cancellationToken)
@@ -211,6 +225,11 @@ public static partial class ChromaBackup
 				added += batch.Count;
 				progress?.Report(new(entry.Name, added, entry.Records, null));
 			}
+		}
+		// A rejection after some records: they stay, and the error says how many.
+		catch (ChromaException ex) when (added > 0 && ex.StatusCode is not null)
+		{
+			throw new ChromaException($"{ex.Message} The records written before stay in the collection: {added}.", ex) { StatusCode = ex.StatusCode, ErrorType = ex.ErrorType };
 		}
 		// As the copy command: a collection just created that got no record goes, so that the restore can be run again as new.
 		catch when (added == 0 && deleteIfNothingWent is not null)

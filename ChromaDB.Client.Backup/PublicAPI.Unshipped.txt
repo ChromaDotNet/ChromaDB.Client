@@ -1,1 +1,4 @@
 #nullable enable
+ChromaDB.Client.Backup.ChromaRestoreCollection.Rejected.get -> string?
+ChromaDB.Client.Backup.ChromaRestoreException
+ChromaDB.Client.Backup.ChromaRestoreException.Result.get -> ChromaDB.Client.Backup.ChromaRestoreResult!

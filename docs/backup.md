@@ -65,7 +65,7 @@ export CHROMA_API_KEY=...
 chromadotnet backup --url https://api.trychroma.com --database my-database --all --out cloud.zip
 ```
 
-Exit codes: 0 when done; 1 for an error, or a collection that a restore left as it was; 2 for a backup of a server that took writes, or a verification that found a difference.
+Exit codes: 0 when done; 1 for an error, a collection that the server rejected in a restore, or a collection that a restore left as it was; 2 for a backup of a server that took writes, or a verification that found a difference.
 
 ## The library
 
@@ -127,3 +127,5 @@ A restore compares every collection of the file that exists on the server before
 `Force` deletes and adds a different record instead of an upsert: on Chroma 1.0.21 to 1.5.9 an upsert of a record that exists, with its embedding, can lose a record from the index (KD-49).
 
 A new collection gets the schema of the file as the server sent it. Chroma 1.5.9, a single server, refuses a schema with sparse vector indexes: the error names their keys, and no collection stays.
+
+A collection that the server rejects does not stop the restore: the other collections are written, and then `RestoreAsync` throws a `ChromaRestoreException` whose `Result` has every collection, the rejected ones with the answer of the server in `Rejected`. `chromadotnet restore` lists them at the end and exits with 1. A collection rejected after some of its records keeps them, and the answer says how many.
