@@ -1,3 +1,4 @@
+using ChromaDB.Client.Backup;
 using ChromaDB.Client.Models;
 using ChromaDB.Client.Cli;
 using NUnit.Framework;
@@ -185,5 +186,30 @@ public class ToolWarningTests
 		{
 			File.Delete(path);
 		}
+	}
+}
+
+// The command against a second server, in the fixture of the restores across servers. This file stays out of the builds for
+// netstandard2.0, which do not reference the tool.
+public partial class RestoreAcrossServersTests
+{
+	// The command lists the collections that the server rejected, with its answer, after the others, and exits with 1.
+	[Test]
+	public async Task TheCommandListsTheRejectedCollections()
+	{
+		Assume.That(SparseVectorIndexesSupported, Is.True, "Distributed Chroma, Chroma Cloud and VecturaDB take sparse vectors.");
+		using var second = Second();
+		Assume.That(await second.SupportsSparseVectorIndexesAsync(), Is.False, "The second server takes sparse vectors too.");
+		var client = new ChromaClient(BaseConfigurationOptions, HttpClient);
+		var sparse = await WithSparseVectors(client);
+		var plain = await Filled(client);
+		await ChromaBackup.BackupAsync(client, _path, new() { Collections = [sparse, plain] });
+
+		var output = new StringWriter();
+		var error = new StringWriter();
+		var code = await Program.RunAsync(["restore", "--url", _second!.GetConnectionString(), "--in", _path], output, error, null, settings => new ChromaClient(settings, new HttpClient()));
+		Assert.That(code, Is.EqualTo(1));
+		Assert.That(output.ToString(), Does.Contain($"{plain}: created, 3 records added, 0 written again, 0 deleted").And.Not.Contain(sparse));
+		Assert.That(error.ToString(), Does.Contain($"The server rejected 1 of the 2 collections, which are not restored:{Environment.NewLine}{sparse}: The server does not take the sparse vector indexes of the keys sv"));
 	}
 }

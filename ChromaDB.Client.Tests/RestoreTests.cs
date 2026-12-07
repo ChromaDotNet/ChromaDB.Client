@@ -146,7 +146,7 @@ public class RestoreServerTests : ChromaTestsBase
 // A backup of one server restored into another: the server of the tests and a second one, from the image of
 // CHROMA_TEST_SECOND_IMAGE, like the one of VecturaDB with Chroma 1.5.9.
 [TestFixture]
-public class RestoreAcrossServersTests : ChromaTestsBase
+public partial class RestoreAcrossServersTests : ChromaTestsBase
 {
 	static readonly string? SecondImage = Environment.GetEnvironmentVariable("CHROMA_TEST_SECOND_IMAGE") is { Length: > 0 } image ? image : null;
 
@@ -216,14 +216,66 @@ public class RestoreAcrossServersTests : ChromaTestsBase
 		using var second = Second();
 		Assume.That(await second.SupportsSparseVectorIndexesAsync(), Is.False, "The second server takes sparse vectors too.");
 		var client = new ChromaClient(BaseConfigurationOptions, HttpClient);
+		var name = await WithSparseVectors(client);
+		await ChromaBackup.BackupAsync(client, _path, new() { Collections = [name] });
+
+		var error = Assert.ThrowsAsync<ChromaRestoreException>(() => ChromaBackup.RestoreAsync(second, _path));
+		Assert.That(error!.Message, Does.Contain("sparse vector indexes of the keys sv"));
+		Assert.That(await second.CollectionExistsAsync(name), Is.False);
+	}
+
+	// A collection that the server rejects does not stop the others: a backup of a collection with sparse vectors and of one
+	// without, restored into a single Chroma server, which refuses the first.
+	[Test]
+	public async Task TheOthersGoOnAfterARejectedCollection()
+	{
+		Assume.That(SparseVectorIndexesSupported, Is.True, "Distributed Chroma, Chroma Cloud and VecturaDB take sparse vectors.");
+		using var second = Second();
+		Assume.That(await second.SupportsSparseVectorIndexesAsync(), Is.False, "The second server takes sparse vectors too.");
+		var client = new ChromaClient(BaseConfigurationOptions, HttpClient);
+		var sparse = await WithSparseVectors(client);
+		var plain = await Filled(client);
+		await ChromaBackup.BackupAsync(client, _path, new() { Collections = [sparse, plain] });
+
+		var error = Assert.ThrowsAsync<ChromaRestoreException>(() => ChromaBackup.RestoreAsync(second, _path));
+		Assert.That(error!.Result.Collections.Select(x => (x.Name, x.Rejected is null, x.Created, x.Added)), Is.EqualTo(new[] { (sparse, false, false, 0L), (plain, true, true, 3L) }));
+		Assert.That(error.Result.Collections[0].Rejected, Does.Contain($"sparse vector indexes of the keys sv of the collection {sparse}"));
+		Assert.That(error.Message, Does.StartWith("The server rejected 1 of the 2 collections").And.Contain($"{sparse}: The server does not take the sparse vector indexes of the keys sv"));
+		Assert.That(error.InnerException, Is.InstanceOf<ChromaException>());
+		Assert.That(await second.CollectionExistsAsync(sparse), Is.False);
+		var verify = (await ChromaBackup.VerifyAsync(second, _path, [plain])).Collections.Single();
+		Assert.That(verify.Same, Is.True, $"{verify.FirstDifference}, schema {verify.SchemaSame}, metadata {verify.MetadataSame}");
+	}
+
+	// A rejection after some records of the collection: they stay, and the answer says how many. Sparse vectors in the metadata
+	// without an index, which a single Chroma server refuses with 501, in the second record of two, written one at a time.
+	[Test]
+	public async Task ARejectionAfterSomeRecordsSaysHowManyStay()
+	{
+		Assume.That(SparseVectorIndexesSupported, Is.True, "Distributed Chroma, Chroma Cloud and VecturaDB take sparse vectors.");
+		using var second = Second();
+		Assume.That(await second.SupportsSparseVectorIndexesAsync(), Is.False, "The second server takes sparse vectors too.");
+		var client = new ChromaClient(BaseConfigurationOptions, HttpClient);
+		var name = $"collection{Random.Shared.Next()}";
+		await client.CreateCollectionAsync(name);
+		await client.GetCollectionClient(name).AddAsync(new ChromaRecords(["a", "b"])
+		{
+			Embeddings = [new([1f, 2f]), new([2f, 1f])],
+			Metadatas = [new Dictionary<string, object> { ["k"] = 1L }, new Dictionary<string, object> { ["sv"] = new ChromaSparseVector([1], [0.5f]) }],
+		});
+		await ChromaBackup.BackupAsync(client, _path, new() { Collections = [name] });
+
+		var error = Assert.ThrowsAsync<ChromaRestoreException>(() => ChromaBackup.RestoreAsync(second, _path, new() { BatchSize = 1 }));
+		Assert.That(error!.Result.Collections.Single().Rejected, Does.Contain("sparse vectors of the keys sv").And.EndWith("The records written before stay in the collection: 1."));
+		Assert.That(await second.GetCollectionClient(name).CountAsync(), Is.EqualTo(1));
+	}
+
+	static async Task<string> WithSparseVectors(ChromaClient client)
+	{
 		var name = $"collection{Random.Shared.Next()}";
 		await client.CreateCollectionAsync(new ChromaCollectionDefinition(name) { Schema = new ChromaCollectionSchema().WithSparseVectorIndex("sv") });
 		await client.GetCollectionClient(name).AddAsync(new ChromaRecords(["a"]) { Embeddings = [new([1f, 2f])], Metadatas = [new Dictionary<string, object> { ["sv"] = new ChromaSparseVector([1], [0.5f]) }] });
-		await ChromaBackup.BackupAsync(client, _path, new() { Collections = [name] });
-
-		var error = Assert.ThrowsAsync<ChromaException>(() => ChromaBackup.RestoreAsync(second, _path));
-		Assert.That(error!.Message, Does.Contain("sparse vector indexes of the keys sv"));
-		Assert.That(await second.CollectionExistsAsync(name), Is.False);
+		return name;
 	}
 
 	static async Task<string> Filled(ChromaClient client)

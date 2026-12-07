@@ -85,8 +85,9 @@ public sealed class ChromaRestoreResult
 /// </summary>
 public sealed class ChromaRestoreCollection
 {
-	internal ChromaRestoreCollection(string name, bool created, bool alreadySame, long added, long rewritten, long deleted, long withoutEmbedding, bool skipped = false)
+	internal ChromaRestoreCollection(string name, bool created, bool alreadySame, long added, long rewritten, long deleted, long withoutEmbedding, bool skipped = false, string? rejected = null)
 	{
+		Rejected = rejected;
 		Name = name;
 		Created = created;
 		AlreadySame = alreadySame;
@@ -101,6 +102,13 @@ public sealed class ChromaRestoreCollection
 	/// Whether the collection exists and is not the same, and stayed as it is, with <c>Skip</c>.
 	/// </summary>
 	public bool Skipped { get; }
+
+	/// <summary>
+	/// The answer of the server that rejected the collection, as a single Chroma server rejects one with sparse vector indexes; null
+	/// when the server took it. The restore goes on with the other collections, and at the end throws a <c>ChromaRestoreException</c>.
+	/// The counts of a rejected collection are 0: <c>VerifyAsync</c> tells what the server holds of it.
+	/// </summary>
+	public string? Rejected { get; }
 
 	/// <summary>
 	/// The name of the collection.
@@ -137,4 +145,28 @@ public sealed class ChromaRestoreCollection
 	/// take a record only with its embedding.
 	/// </summary>
 	public long WithoutEmbedding { get; }
+}
+
+/// <summary>
+/// The error of a restore in which the server rejected collections of the backup, as a single Chroma server rejects those with
+/// sparse vector indexes. The restore went on with the other collections: <c>Result</c> has every collection, the rejected ones with
+/// the answer of the server in <c>Rejected</c>, and the inner exception is the error of the first collection rejected.
+/// </summary>
+public sealed class ChromaRestoreException : ChromaException
+{
+	internal ChromaRestoreException(ChromaRestoreResult result, ChromaException first) : base(Describe(result), first)
+	{
+		Result = result;
+	}
+
+	/// <summary>
+	/// Every collection of the restore: the ones written, and the rejected ones with the answer of the server.
+	/// </summary>
+	public ChromaRestoreResult Result { get; }
+
+	private static string Describe(ChromaRestoreResult result)
+	{
+		var rejected = result.Collections.Where(x => x.Rejected is not null).ToList();
+		return $"The server rejected {rejected.Count} of the {result.Collections.Count} collections, which are not restored, and the restore went on with the others: {string.Join("; ", rejected.Select(x => $"{x.Name}: {x.Rejected}"))}";
+	}
 }

@@ -7,7 +7,8 @@ using ChromaDB.Client.Backup;
 namespace ChromaDB.Client.Cli;
 
 // The command chromadotnet: backup, restore and verify of the collections of a database, with ChromaDotNet.Client.Backup.
-// Exit codes: 0 done; 1 an error, or a collection that a restore left as it was without being told; 2 a backup of a server
+// Exit codes: 0 done; 1 an error, a collection that the server rejected in a restore, which goes on with the others, or a collection
+// that a restore left as it was without being told; 2 a backup of a server
 // that took writes meanwhile, or a verification that found differences.
 internal static class Program
 {
@@ -133,8 +134,18 @@ internal static class Program
 					}
 				}
 			}
-			var restored = await ChromaBackup.RestoreAsync(client, result.GetValue(input_)!, new() { Collections = Names(result.GetValue(collections)), ChooseExisting = Choose, BatchSize = result.GetValue(batch) }, new Progress(output, error), cancellationToken);
-			foreach (var collection in restored.Collections)
+			ChromaRestoreResult restored;
+			var rejected = false;
+			try
+			{
+				restored = await ChromaBackup.RestoreAsync(client, result.GetValue(input_)!, new() { Collections = Names(result.GetValue(collections)), ChooseExisting = Choose, BatchSize = result.GetValue(batch) }, new Progress(output, error), cancellationToken);
+			}
+			catch (ChromaRestoreException ex)
+			{
+				restored = ex.Result;
+				rejected = true;
+			}
+			foreach (var collection in restored.Collections.Where(x => x.Rejected is null))
 			{
 				output.WriteLine(collection switch
 				{
@@ -147,7 +158,16 @@ internal static class Program
 					error.WriteLine($"{collection.Name}: {collection.WithoutEmbedding} records of the backup have no embedding, which the server had sent as null, and were not written.");
 				}
 			}
-			return leftWithoutAnswer > 0 ? 1 : 0;
+			if (rejected)
+			{
+				var rejections = restored.Collections.Where(x => x.Rejected is not null).ToList();
+				error.WriteLine($"The server rejected {rejections.Count} of the {restored.Collections.Count} collections, which are not restored:");
+				foreach (var collection in rejections)
+				{
+					error.WriteLine($"{collection.Name}: {collection.Rejected}");
+				}
+			}
+			return rejected || leftWithoutAnswer > 0 ? 1 : 0;
 		}));
 
 		verify.SetAction((result, cancellationToken) => Run(error, async () =>
