@@ -655,10 +655,11 @@ public class ChromaClient : IDisposable
 	/// Deletes the collection with the given name, in the tenant and database of the options, or in the ones it is given.
 	/// </summary>
 	/// <param name="name">The name of the collection.</param>
-	/// <param name="deleteRecordsFirst">Whether to delete the records first, in batches, on Chroma 1.x except Chroma Cloud. Chroma 1.5 gives
-	/// the lists in the metadata of the records of a deleted collection to the next records it stores, in other collections too: pass
-	/// true when the records have lists in their metadata. It takes about two requests for every 5,461 records, about 370 for a million.
-	/// If it stops halfway, the collection keeps part of its records or none of them: delete it again.</param>
+	/// <param name="deleteRecordsFirst">Whether to delete the records first, in batches, on Chroma 1.x except Chroma Cloud and distributed
+	/// Chroma that the options name, with <c>WithDistributedChroma</c> or <c>Distributed=true</c> in the connection string. Chroma 1.5
+	/// gives the lists in the metadata of the records of a deleted collection to the next records it stores, in other collections too:
+	/// pass true when the records have lists in their metadata. It takes about two requests for every 5,461 records, about 370 for a
+	/// million. If it stops halfway, the collection keeps part of its records or none of them: delete it again.</param>
 	/// <param name="tenant">The tenant, or null for the one of the options.</param>
 	/// <param name="database">The database, or null for the one of the options.</param>
 	/// <param name="cancellationToken">The token that cancels the operation.</param>

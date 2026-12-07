@@ -54,7 +54,7 @@ public class ApiV2CompleteTests : ChromaTestsBase
 	// finds the records with a document that is not empty, also of only a new line, NotRegex("(?s).") the others, and a $regex with a
 	// short text the documents that contain it.
 	[Test]
-	public async Task DocumentFiltersThatChromaCloudGetsWrong()
+	public async Task DocumentFiltersThatDistributedChromaGetsWrong()
 	{
 		Assume.That(RegexSupported, Is.True, "Chroma 1.0.11 and earlier have no $regex.");
 		var client = new ChromaClient(BaseConfigurationOptions, HttpClient);
@@ -392,7 +392,7 @@ public class ApiV2CompleteTests : ChromaTestsBase
 
 	// With HybridRrf the records without the terms of the text get no points from it: they keep the order of the dense search.
 	[Test]
-	public async Task HybridRrfOnChromaCloud()
+	public async Task HybridRrfWithBm25()
 	{
 		Assume.That(SparseVectorIndexesSupported, Is.True, "The server has no sparse vector indexes.");
 		var client = new ChromaClient(BaseConfigurationOptions, HttpClient);

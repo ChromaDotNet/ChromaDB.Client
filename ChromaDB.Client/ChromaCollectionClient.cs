@@ -1720,8 +1720,9 @@ public class ChromaCollectionClient
 	/// <summary>
 	/// Begins a conditional transaction on the records of the collection: its reads go at once, and its writes wait until its
 	/// <c>CommitAsync</c>, which the server applies only if no record that the transaction read or writes changed after its reads. It
-	/// sends no request. <c>RunConditionalTransactionAsync</c> runs a transaction, commits it, and runs it again after a conflict. Chroma
-	/// Cloud has conditional transactions; Chroma 1.5.9 does not.
+	/// sends no request. <c>RunConditionalTransactionAsync</c> runs a transaction, commits it, and runs it again after a conflict.
+	/// Distributed Chroma, the one Chroma Cloud runs on, has conditional transactions for the tenants that the configuration of its
+	/// frontend enables, and so does VecturaDB; Chroma 1.5.9 does not.
 	/// </summary>
 	/// <returns>The transaction.</returns>
 	public virtual ChromaConditionalTransaction BeginConditionalTransaction()
@@ -2194,7 +2195,7 @@ public class ChromaCollectionClient
 		_ => null,
 	};
 
-	// The trigrams of the index of the documents of Chroma Cloud: a text of fewer characters has none.
+	// The trigrams of the index of the documents of distributed Chroma, the one Chroma Cloud runs on: a text of fewer characters has none.
 	private const int MinContainsCharacters = 3;
 
 	// The characters of a text as Chroma counts them, the Unicode code points: a character outside the BMP is one.

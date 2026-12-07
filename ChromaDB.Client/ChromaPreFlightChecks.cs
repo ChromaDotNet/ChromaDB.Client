@@ -21,7 +21,8 @@ public class ChromaPreFlightChecks
 	public bool? SupportsBase64Encoding { get; init; }
 
 	/// <summary>
-	/// The server and the features it declares, like VecturaDB does. Null when the server does not send it, like Chroma and Chroma Cloud.
+	/// The server and the features it declares, like VecturaDB does. Null when the server does not send it, like Chroma, on a single
+	/// node or distributed, Chroma Cloud included.
 	/// </summary>
 	[JsonPropertyName("server")]
 	public ChromaPreFlightServer? Server { get; init; }

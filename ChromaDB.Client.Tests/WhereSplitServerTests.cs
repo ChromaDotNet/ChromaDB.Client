@@ -4,7 +4,7 @@ using NUnit.Framework;
 namespace ChromaDB.Client.Tests;
 
 // The conditions on the ids and on the documents in the where clause, on every tested server: get, query and delete send them as the
-// ids and where_document of the request, the Search API of Chroma Cloud as they are.
+// ids and where_document of the request, and a search, on the servers with the Search API, as they are.
 [TestFixture]
 public class WhereSplitServerTests : ChromaTestsBase
 {
@@ -35,7 +35,7 @@ public class WhereSplitServerTests : ChromaTestsBase
 	}
 
 	[Test]
-	public async Task SearchOnChromaCloud()
+	public async Task Search()
 	{
 		Assume.That(SearchSupported, Is.True, "The server has no Search API.");
 		var collection = await Init();

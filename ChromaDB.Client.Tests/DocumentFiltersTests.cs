@@ -18,7 +18,7 @@ public class DocumentFiltersTests
 	static readonly ReadOnlyMemory<float> Embedding = new([1f, 0f]);
 	static readonly string[] Operations = ["get", "get with where", "query", "delete", "delete by filters", "search", "search with where document"];
 
-	static IEnumerable<ChromaWhereDocumentOperator> WrongOnChromaCloud()
+	static IEnumerable<ChromaWhereDocumentOperator> WrongOnDistributedChroma()
 	{
 		yield return ChromaWhereDocumentOperator.Regex("^$");
 		yield return ChromaWhereDocumentOperator.Regex("^");
@@ -64,7 +64,7 @@ public class DocumentFiltersTests
 
 	static Dictionary<string, object> FromJson(string json) => System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(json)!;
 
-	static IEnumerable<ChromaWhereDocumentOperator> RightOnChromaCloud()
+	static IEnumerable<ChromaWhereDocumentOperator> RightOnDistributedChroma()
 	{
 		yield return ChromaWhereDocumentOperator.Regex("^x$");
 		yield return ChromaWhereDocumentOperator.Regex(".");
@@ -92,7 +92,7 @@ public class DocumentFiltersTests
 	}
 
 	[Test]
-	public void ThrowsOnChromaCloud([ValueSource(nameof(WrongOnChromaCloud))] ChromaWhereDocumentOperator filter, [ValueSource(nameof(Operations))] string operation)
+	public void ThrowsOnChromaCloud([ValueSource(nameof(WrongOnDistributedChroma))] ChromaWhereDocumentOperator filter, [ValueSource(nameof(Operations))] string operation)
 	{
 		var server = new Server();
 		var ex = Assert.ThrowsAsync<ArgumentException>(() => Run(Client(server, Cloud), operation, filter));
@@ -103,7 +103,7 @@ public class DocumentFiltersTests
 	// KD-56 and KD-57 are defects of distributed Chroma: on a server that the options call distributed Chroma the same filters throw,
 	// after the pre-flight-checks that tell a server that says what it is, and before the operation.
 	[Test]
-	public void ThrowsOnDistributedChroma([ValueSource(nameof(WrongOnChromaCloud))] ChromaWhereDocumentOperator filter, [ValueSource(nameof(Operations))] string operation)
+	public void ThrowsOnDistributedChroma([ValueSource(nameof(WrongOnDistributedChroma))] ChromaWhereDocumentOperator filter, [ValueSource(nameof(Operations))] string operation)
 	{
 		var server = new Server();
 		var ex = Assert.ThrowsAsync<ArgumentException>(() => Run(Client(server, Local, distributed: true), operation, filter));
@@ -112,7 +112,7 @@ public class DocumentFiltersTests
 	}
 
 	[Test]
-	public async Task GoesOnDistributedChroma([ValueSource(nameof(RightOnChromaCloud))] ChromaWhereDocumentOperator filter, [ValueSource(nameof(Operations))] string operation)
+	public async Task GoesOnDistributedChroma([ValueSource(nameof(RightOnDistributedChroma))] ChromaWhereDocumentOperator filter, [ValueSource(nameof(Operations))] string operation)
 	{
 		var server = new Server();
 		await Run(Client(server, Local, distributed: true), operation, filter);
@@ -122,7 +122,7 @@ public class DocumentFiltersTests
 	// A server that says what it is in the server block of pre-flight-checks, like VecturaDB, a single node that gives the right records,
 	// is not taken for distributed Chroma, whatever the options say: every filter goes.
 	[Test]
-	public async Task GoesWhereTheServerSaysWhatItIs([ValueSource(nameof(WrongOnChromaCloud))] ChromaWhereDocumentOperator filter, [ValueSource(nameof(Operations))] string operation)
+	public async Task GoesWhereTheServerSaysWhatItIs([ValueSource(nameof(WrongOnDistributedChroma))] ChromaWhereDocumentOperator filter, [ValueSource(nameof(Operations))] string operation)
 	{
 		var server = new Server { PreFlightChecks = """{"max_batch_size":100,"server":{"name":"VecturaDB","version":"1.0.0-preview.7","features":["search"]}}""" };
 		await Run(Client(server, Local, distributed: true), operation, filter);
@@ -130,7 +130,7 @@ public class DocumentFiltersTests
 	}
 
 	[Test]
-	public async Task GoesOnChromaCloud([ValueSource(nameof(RightOnChromaCloud))] ChromaWhereDocumentOperator filter, [ValueSource(nameof(Operations))] string operation)
+	public async Task GoesOnChromaCloud([ValueSource(nameof(RightOnDistributedChroma))] ChromaWhereDocumentOperator filter, [ValueSource(nameof(Operations))] string operation)
 	{
 		var server = new Server();
 		await Run(Client(server, Cloud), operation, filter);
@@ -138,7 +138,7 @@ public class DocumentFiltersTests
 	}
 
 	[Test]
-	public async Task GoesOnASingleServer([ValueSource(nameof(WrongOnChromaCloud))] ChromaWhereDocumentOperator filter, [ValueSource(nameof(Operations))] string operation)
+	public async Task GoesOnASingleServer([ValueSource(nameof(WrongOnDistributedChroma))] ChromaWhereDocumentOperator filter, [ValueSource(nameof(Operations))] string operation)
 	{
 		var server = new Server();
 		await Run(Client(server, Local), operation, filter);
