@@ -242,9 +242,10 @@ public class MetadataTests : ChromaTestsBase
 		Assert.That((await client.GetAsync("a", include: ChromaGetInclude.Metadatas))!.Metadata, Is.EquivalentTo(values));
 	}
 
-	// A text that becomes empty takes the vector of the old text away on Chroma Cloud: its empty vector replaces it.
+	// A text that becomes empty takes the vector of the old text away on the servers with sparse vector indexes: its empty vector
+	// replaces it.
 	[Test]
-	public async Task AnEmptyTextReplacesItsVectorOnChromaCloud()
+	public async Task AnEmptyTextReplacesItsVector()
 	{
 		Assume.That(SparseVectorIndexesSupported, Is.True, "The server has no sparse vector indexes.");
 		var options = BaseConfigurationOptions.WithMetadataValues(ChromaMetadataValues.Exact);
