@@ -49,7 +49,7 @@ public class ApiV2CompleteTests : ChromaTestsBase
 		Assert.That((await collection.GetAsync(whereDocument: ChromaWhereDocumentOperator.NotRegex("^apple"))).Select(x => x.Id), Is.EquivalentTo(new[] { "b", "c" }));
 	}
 
-	// KD-56 and KD-57: on distributed Chroma, the one Chroma Cloud runs on, a pattern that takes an empty text, and a $contains of fewer
+	// KD-56 and KD-57: on distributed Chroma, the engine behind Chroma Cloud, a pattern that takes an empty text, and a $contains of fewer
 	// than 3 characters, throw before the request, also in a delete, which would delete every record. On every server Regex("(?s).")
 	// finds the records with a document that is not empty, also of only a new line, NotRegex("(?s).") the others, and a $regex with a
 	// short text the documents that contain it.

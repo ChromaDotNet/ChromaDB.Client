@@ -468,7 +468,7 @@ public class ChromaCollectionClient
 	/// <summary>
 	/// Gets the records selected by the ids and the filters, a page at a time with <c>limit</c> and <c>offset</c>. Without
 	/// <c>include</c>, the metadatas and the documents are included. By default, unless <c>WithBatchSplitting(false)</c>, more
-	/// records than the batch size are read in pages, ids beyond it in batches: Chroma Cloud answers at most 300 records, without
+	/// records than the batch size are read in pages, ids beyond it in batches: Chroma Cloud answered at most 300 records, without
 	/// an error.
 	/// </summary>
 	/// <param name="ids">The ids of the records, or null for all the records the filters select.</param>
@@ -507,7 +507,7 @@ public class ChromaCollectionClient
 		{
 			return [];
 		}
-		// With batch splitting, on by default, more records than the batch size come in pages: Chroma Cloud answers at most 300 records, without
+		// With batch splitting, on by default, more records than the batch size come in pages: Chroma Cloud answered at most 300 records, without
 		// an error. The ids go in batches, each read whole, and the limit and the offset apply to all of them together; without ids
 		// beyond the batch size, pages of the batch size follow the offset until the limit or a page that is not full.
 		if (!_httpClient.BatchSplitting || await BatchSize(cancellationToken) is not { } size
@@ -519,7 +519,7 @@ public class ChromaCollectionClient
 			{
 				return await GetPage(ids, where, whereDocument, single, offset, include, cancellationToken);
 			}
-			// Chroma Cloud rejects a get beyond its quota, "'Limit value'" for the limit and, with ids and no limit, "'Number of records'"
+			// Chroma Cloud rejected a get beyond its quota, "'Limit value'" for the limit and, with ids and no limit, "'Number of records'"
 			// for them: the client keeps the limit and reads in pages, or the ids in batches.
 			catch (ChromaException ex) when (_httpClient.BatchSplitting && (LimitQuota(ex) ?? RecordsQuota(ex)) is { } quota && quota < (single ?? ids?.Count))
 			{
@@ -620,7 +620,7 @@ public class ChromaCollectionClient
 				{
 					throw new ChromaException($"The records were not deleted: the server returns them after their delete, like {ids[0]}. The collection stays with them.");
 				}
-				// Chroma Cloud rejects a delete beyond its quota of records, which can be lower than the one of the reads, before it deletes
+				// Chroma Cloud rejected a delete beyond its quota of records, which could be lower than the one of the reads, before it deleted
 				// any of them: the client keeps that limit and reads a smaller page.
 				try
 				{
@@ -753,7 +753,7 @@ public class ChromaCollectionClient
 
 	/// <summary>
 	/// Runs the query and returns one list of results per query embedding. The ids of the query without a record are left
-	/// out, as Chroma Cloud does: Chroma 1.x fails on them, so the query goes again with the ids that have one. When the query
+	/// out, as Chroma Cloud did: Chroma 1.x fails on them, so the query goes again with the ids that have one. When the query
 	/// has ids and the server searches outside them, as Chroma 0.x does, it throws a <c>ChromaException</c> instead of
 	/// returning the results.
 	/// </summary>
@@ -806,7 +806,7 @@ public class ChromaCollectionClient
 			catch (ChromaException ex) when (queryIds is { Count: > 0 } && ex.ErrorType == "InternalError")
 			{
 				// Works around KD-24 (docs/COMPATIBILITY.md)
-				// Chroma 1.x without filters answers 500 "Error finding id" when an id has no record, where Chroma Cloud leaves the id
+				// Chroma 1.x without filters answers 500 "Error finding id" when an id has no record, where Chroma Cloud left the id
 				// out: the query goes again with the ids that have a record, and without any it has no results.
 				var found = new HashSet<string>((await GetEntries(queryIds, null, null, null, null, ChromaGetInclude.None, cancellationToken)).Select(entry => entry.Id));
 				if (queryIds.All(found.Contains))
@@ -913,7 +913,7 @@ public class ChromaCollectionClient
 	/// <c>max_batch_size</c> of the server. The client computes the sparse vectors of the <c>chroma_bm25</c> indexes of the schema
 	/// that have a source key, as the Python client of Chroma does. A null value in the metadata, written <c>null!</c> as the type does
 	/// not allow it, or an empty list deletes the key and the sparse vectors computed from its text. A null document keeps the stored one
-	/// on Chroma 1.x and Chroma Cloud, and the 0.x servers delete it; with <c>ChromaRecords.NullDocumentsDelete</c> a null document
+	/// on Chroma 1.x, as it did on Chroma Cloud, and the 0.x servers delete it; with <c>ChromaRecords.NullDocumentsDelete</c> a null document
 	/// deletes the document on every server, which needs <c>WithDocumentCopyKey</c>,
 	/// <c>WithDocumentDeletionKey</c> or <c>WithEmptyDocumentDeletions</c>: without one of them, a null document throws an
 	/// <c>ArgumentException</c> before any request. A null goes to the record whether it has the key or not, so
@@ -981,7 +981,7 @@ public class ChromaCollectionClient
 	/// not compute them without a generator. It computes the sparse vectors of the <c>chroma_bm25</c> indexes of the schema that have a source key, as
 	/// the Python client of Chroma does. A null value in the metadata, written <c>null!</c> as the type does not allow it, or an empty
 	/// list deletes the key of a record that exists and the sparse vectors computed from its text, and a new record is added without
-	/// it. A null document keeps the stored one on Chroma 1.x and Chroma Cloud, and the 0.x servers delete it; with
+	/// it. A null document keeps the stored one on Chroma 1.x, as it did on Chroma Cloud, and the 0.x servers delete it; with
 	/// <c>ChromaRecords.NullDocumentsDelete</c> a null document deletes the document on every server, which needs
 	/// <c>WithDocumentCopyKey</c>, <c>WithDocumentDeletionKey</c> or <c>WithEmptyDocumentDeletions</c>: without one of them, a null
 	/// document throws an <c>ArgumentException</c> before any request. A null goes to the record whether it has the key
@@ -1114,7 +1114,7 @@ public class ChromaCollectionClient
 	// 8,182 bytes. In an update or an upsert, a document without its copy, as one too long or one deleted, deletes the stored copy with
 	// a null, which WithDeletions sends along; a null document that stays keeps its copy.
 	// An empty metadata goes as no metadata, null: in add, update and upsert, also in batches with other metadatas, every tested Chroma,
-	// 0.4.10 to 1.5.9 and Chroma Cloud, treats the two the same. A new record has no metadata, and a stored one keeps its own.
+	// 0.4.10 to 1.5.9, treats the two the same, and so did Chroma Cloud. A new record has no metadata, and a stored one keeps its own.
 	private static ChromaRecords WithoutEmptyMetadatas(ChromaRecords records)
 		=> records.Metadatas is not { } metadatas || !metadatas.Any(metadata => metadata is { Count: 0 }) ? records : new ChromaRecords(records.Ids)
 		{
@@ -1498,7 +1498,7 @@ public class ChromaCollectionClient
 
 	// Works around KD-21 (docs/COMPATIBILITY.md)
 	// The records in batches of the batch size, one request after the other, with batch splitting, on by default. Chroma Cloud
-	// rejects a batch beyond its quota of records, "current usage of 301 exceeds limit of 300", before it writes any of it: the
+	// rejected a batch beyond its quota of records, "current usage of 301 exceeds limit of 300", before it wrote any of it: the
 	// client keeps that limit for the server, and sends that batch and the rest in batches of it.
 	private async Task InBatches(ChromaRecords records, Func<ChromaRecords, Task> send, CancellationToken cancellationToken)
 	{
@@ -1551,7 +1551,7 @@ public class ChromaCollectionClient
 			? limit
 			: null;
 
-	// The quota of the records of a read, as Chroma Cloud rejects a get with a larger limit, before it reads anything:
+	// The quota of the records of a read, as Chroma Cloud rejected a get with a larger limit, before it read anything:
 	// "Quota exceeded: 'Limit value' exceeded quota limit for action 'Get': current usage of 1000 exceeds limit of 300". The client keeps
 	// it as the quota of records, with the one of the writes, and reads that page again with it.
 	private static readonly System.Text.RegularExpressions.Regex LimitQuotaMessage = new("'Limit value' exceeded quota limit .* exceeds limit of ([0-9]+)");
@@ -1582,7 +1582,7 @@ public class ChromaCollectionClient
 		if (records.Metadatas?.Any(metadata => metadata?.Values.Any(IsSparseVector) == true) == true
 			&& await _httpClient.IsChroma0(cancellationToken))
 		{
-			throw new ChromaException("Chroma 0.x drops the sparse vectors in metadata without an error: distributed Chroma, the one Chroma Cloud runs on, and VecturaDB store them.");
+			throw new ChromaException("Chroma 0.x drops the sparse vectors in metadata without an error: distributed Chroma, the engine behind Chroma Cloud, and VecturaDB store them.");
 		}
 	}
 
@@ -1721,7 +1721,7 @@ public class ChromaCollectionClient
 	/// Begins a conditional transaction on the records of the collection: its reads go at once, and its writes wait until its
 	/// <c>CommitAsync</c>, which the server applies only if no record that the transaction read or writes changed after its reads. It
 	/// sends no request. <c>RunConditionalTransactionAsync</c> runs a transaction, commits it, and runs it again after a conflict.
-	/// Distributed Chroma, the one Chroma Cloud runs on, has conditional transactions for the tenants that the configuration of its
+	/// Distributed Chroma, the engine behind Chroma Cloud, has conditional transactions for the tenants that the configuration of its
 	/// frontend enables, and so does VecturaDB; Chroma 1.5.9 does not.
 	/// </summary>
 	/// <returns>The transaction.</returns>
@@ -1935,8 +1935,8 @@ public class ChromaCollectionClient
 		});
 
 	/// <summary>
-	/// The count at a read level: <c>ChromaReadLevel.IndexOnly</c> leaves out the records not indexed yet. Distributed Chroma, the one
-	/// Chroma Cloud runs on, indexes them later, so right after a write the count can be lower; a single server indexes them at once.
+	/// The count at a read level: <c>ChromaReadLevel.IndexOnly</c> leaves out the records not indexed yet. Distributed Chroma, the engine
+	/// behind Chroma Cloud, indexes them later, so right after a write the count can be lower; a single server indexes them at once.
 	/// </summary>
 	/// <param name="readLevel">Which records are read: <c>ChromaReadLevel.IndexOnly</c> leaves out the ones not indexed yet.</param>
 	/// <param name="cancellationToken">The token that cancels the operation.</param>
@@ -1953,7 +1953,7 @@ public class ChromaCollectionClient
 		});
 
 	/// <summary>
-	/// Runs one search with the Search API of Chroma, which distributed Chroma serves, the one Chroma Cloud runs on, and the servers that
+	/// Runs one search with the Search API of Chroma, which distributed Chroma serves, the engine behind Chroma Cloud, and the servers that
 	/// declare it in <c>pre-flight-checks</c>, like VecturaDB: a single Chroma server answers <c>501</c>.
 	/// </summary>
 	/// <param name="search">The search.</param>
@@ -1964,7 +1964,7 @@ public class ChromaCollectionClient
 		=> (await SearchAsync([search], readLevel, cancellationToken)).Single();
 
 	/// <summary>
-	/// Runs several searches in one request with the Search API of Chroma, which distributed Chroma serves, the one Chroma Cloud runs on,
+	/// Runs several searches in one request with the Search API of Chroma, which distributed Chroma serves, the engine behind Chroma Cloud,
 	/// and the servers that declare it in <c>pre-flight-checks</c>, like VecturaDB: a single Chroma server answers <c>501</c>. The results come in the order of the searches. With <c>ChromaReadLevel.IndexOnly</c> the records not indexed yet are
 	/// left out.
 	/// </summary>
@@ -2071,7 +2071,7 @@ public class ChromaCollectionClient
 			: default;
 
 	// Works around KD-56 and KD-57 (docs/COMPATIBILITY.md)
-	// On distributed Chroma, the one Chroma Cloud runs on, a filter on the documents gives the wrong records, also in a delete: a $regex
+	// On distributed Chroma, the engine behind Chroma Cloud, a filter on the documents gives the wrong records, also in a delete: a $regex
 	// whose pattern takes an empty text finds every record and its $not_regex none, and, once the records are indexed, a $contains of
 	// fewer than 3 characters finds none and its $not_contains every record. Rather than give or delete the wrong records, such a filter
 	// throws there, and so does a pattern that the client cannot read as Chroma does, which Chroma rejects: on Chroma Cloud now, before
@@ -2119,12 +2119,12 @@ public class ChromaCollectionClient
 				if (length is null or 0)
 				{
 					var reason = length is 0 ? "it takes an empty text" : "the client cannot read it as Chroma does, with the syntax of the Rust crate regex, to tell that it needs a character";
-					throw new ArgumentException($"On distributed Chroma, the one Chroma Cloud runs on, the pattern \"{value}\" of {@operator} gives the wrong records: {reason}. There a filter on the documents whose pattern takes an empty text finds every record with $regex, also in a delete, and none with $not_regex. A pattern that needs a character is right: Regex(\"(?s).\") finds the records with a document that is not empty, and NotRegex(\"(?s).\") the records with an empty document or none.", paramName);
+					throw new ArgumentException($"On distributed Chroma, the engine behind Chroma Cloud, the pattern \"{value}\" of {@operator} gives the wrong records: {reason}. There a filter on the documents whose pattern takes an empty text finds every record with $regex, also in a delete, and none with $not_regex. A pattern that needs a character is right: Regex(\"(?s).\") finds the records with a document that is not empty, and NotRegex(\"(?s).\") the records with an empty document or none.", paramName);
 				}
 			}
 			else if (Characters(value) < MinContainsCharacters)
 			{
-				throw new ArgumentException($"On distributed Chroma, the one Chroma Cloud runs on, the text \"{value}\" of {@operator} gives the wrong records: once the records are indexed, with fewer than {MinContainsCharacters} characters $contains finds no record and $not_contains every record, also in a delete. The text as the pattern of a $regex or $not_regex, its special characters escaped, is right, and Regex(\"(?s).\") finds the records with a document that is not empty.", paramName);
+				throw new ArgumentException($"On distributed Chroma, the engine behind Chroma Cloud, the text \"{value}\" of {@operator} gives the wrong records: once the records are indexed, with fewer than {MinContainsCharacters} characters $contains finds no record and $not_contains every record, also in a delete. The text as the pattern of a $regex or $not_regex, its special characters escaped, is right, and Regex(\"(?s).\") finds the records with a document that is not empty.", paramName);
 			}
 		}
 	}
@@ -2195,7 +2195,7 @@ public class ChromaCollectionClient
 		_ => null,
 	};
 
-	// The trigrams of the index of the documents of distributed Chroma, the one Chroma Cloud runs on: a text of fewer characters has none.
+	// The trigrams of the index of the documents of distributed Chroma, the engine behind Chroma Cloud: a text of fewer characters has none.
 	private const int MinContainsCharacters = 3;
 
 	// The characters of a text as Chroma counts them, the Unicode code points: a character outside the BMP is one.
@@ -2286,7 +2286,7 @@ public class ChromaCollectionClient
 	};
 
 	/// <summary>
-	/// A copy of the collection under a new name, with the same records: on distributed Chroma, the one Chroma Cloud runs on, and the
+	/// A copy of the collection under a new name, with the same records: on distributed Chroma, the engine behind Chroma Cloud, and the
 	/// servers that declare it in <c>pre-flight-checks</c>, like VecturaDB; a single Chroma server answers 501.
 	/// </summary>
 	/// <param name="newName">The name of the new collection.</param>
@@ -2307,7 +2307,7 @@ public class ChromaCollectionClient
 		});
 
 	/// <summary>
-	/// How many forks the collection has: on distributed Chroma, the one Chroma Cloud runs on, and the servers that declare forks in
+	/// How many forks the collection has: on distributed Chroma, the engine behind Chroma Cloud, and the servers that declare forks in
 	/// <c>pre-flight-checks</c>, like VecturaDB.
 	/// </summary>
 	/// <param name="cancellationToken">The token that cancels the operation.</param>
@@ -2323,7 +2323,7 @@ public class ChromaCollectionClient
 		});
 
 	/// <summary>
-	/// How far the writes to the collection are indexed: on distributed Chroma, the one Chroma Cloud runs on, and the servers that declare
+	/// How far the writes to the collection are indexed: on distributed Chroma, the engine behind Chroma Cloud, and the servers that declare
 	/// it in <c>pre-flight-checks</c>, like VecturaDB.
 	/// </summary>
 	/// <param name="cancellationToken">The token that cancels the operation.</param>
@@ -2339,7 +2339,7 @@ public class ChromaCollectionClient
 		});
 
 	/// <summary>
-	/// Attaches a function of distributed Chroma, the one Chroma Cloud runs on, like <c>ChromaFunctions.Statistics</c>, under a name of
+	/// Attaches a function of distributed Chroma, the engine behind Chroma Cloud, like <c>ChromaFunctions.Statistics</c>, under a name of
 	/// its own; its results go to the output collection. <c>Created</c> is false when a function with that name was already attached.
 	/// VecturaDB attaches them too; a single Chroma server answers with an error.
 	/// </summary>
@@ -2415,7 +2415,7 @@ public class ChromaCollectionClient
 	/// Adds the collection with the id as another input of the asynchronous function attached to this collection under the name, as
 	/// <c>AttachedFunction.add_input</c> of the Python client of Chroma: the function runs on the records of both. The server rejects it for
 	/// a synchronous function. <c>Created</c> is false when the collection was an input of the function already. On distributed Chroma, the
-	/// one Chroma Cloud runs on, and on VecturaDB.
+	/// engine behind Chroma Cloud, and on VecturaDB.
 	/// </summary>
 	/// <param name="name">The name of the attached function.</param>
 	/// <param name="inputCollectionId">The id of the collection to add as an input.</param>
@@ -2485,7 +2485,7 @@ public class ChromaCollectionClient
 	/// Changes the settings of the index, like <c>ef_search</c>. Chroma 1.0.6 and later apply them; the earlier
 	/// versions answer without applying them, so on them the client throws a <c>ChromaException</c> before sending the
 	/// request. The settings must be those of the index of the collection: HNSW on a single server, SPANN on Chroma
-	/// Cloud. Chroma Cloud answers 500 to HNSW settings, and a single server answers without applying SPANN settings:
+	/// Cloud. Chroma Cloud answered 500 to HNSW settings, and a single server answers without applying SPANN settings:
 	/// the client throws before both.
 	/// </summary>
 	/// <param name="configuration">The settings of the index to change.</param>
@@ -2505,7 +2505,7 @@ public class ChromaCollectionClient
 			// Works around KD-25 (docs/COMPATIBILITY.md)
 			if (configuration.Hnsw is not null && !hasHnsw && hasSpann)
 			{
-				throw new ChromaException("The collection has a SPANN index, as on distributed Chroma, the one Chroma Cloud runs on, which rejects HNSW settings: set Spann instead.");
+				throw new ChromaException("The collection has a SPANN index, as on distributed Chroma, the engine behind Chroma Cloud, which rejects HNSW settings: set Spann instead.");
 			}
 			if (configuration.Spann is not null && !hasSpann && hasHnsw)
 			{
@@ -2527,7 +2527,7 @@ public class ChromaCollectionClient
 			await _httpClient.Put(_httpClient.Routes.Collection, request, requestParams, cancellationToken);
 		});
 
-	// Chroma 1.0.6 and later, Chroma Cloud too, send the configuration with "hnsw" and "spann", one of them null; 0.5.4 to 1.0.5
+	// Chroma 1.0.6 and later send the configuration with "hnsw" and "spann", one of them null, as Chroma Cloud did; 0.5.4 to 1.0.5
 	// with "hnsw_configuration", and 0.4.10 to 0.5.3 send none. Without the configuration at hand, the collection is read by its name.
 	private async Task<System.Text.Json.JsonElement?> CurrentConfiguration(CancellationToken cancellationToken)
 	{

@@ -25,7 +25,7 @@ public class ChromaCollectionDefinition
 
 	/// <summary>
 	/// The indexes of the keys of the collection, like a sparse vector index for BM25. Chroma 1.3.0 and later apply a schema; distributed
-	/// Chroma, the one Chroma Cloud runs on, and VecturaDB apply its sparse vector indexes too, while a single Chroma server rejects them,
+	/// Chroma, the engine behind Chroma Cloud, and VecturaDB apply its sparse vector indexes too, while a single Chroma server rejects them,
 	/// and does not get the ones added with <c>ifSupported</c>.
 	/// </summary>
 	public ChromaCollectionSchema? Schema { get; init; }

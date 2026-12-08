@@ -1,7 +1,7 @@
 namespace ChromaDB.Client.Models;
 
 /// <summary>
-/// The settings of the SPANN index of a new collection, the index of distributed Chroma, the one Chroma Cloud runs on; the ones left
+/// The settings of the SPANN index of a new collection, the index of distributed Chroma, the engine behind Chroma Cloud; the ones left
 /// null take the default of the server.
 /// A single Chroma server uses an HNSW index and ignores them: then <c>CreateCollectionAsync</c> throws a <c>ChromaException</c>.
 /// </summary>
@@ -48,8 +48,8 @@ public class ChromaSpannConfiguration
 	public int? ReassignNeighborCount { get; init; }
 
 	/// <summary>
-	/// The <c>search_rng_epsilon</c> setting. It goes in the schema of the collection, the only place Chroma takes it: Chroma Cloud,
-	/// or Chroma 1.3.0 and later.
+	/// The <c>search_rng_epsilon</c> setting. It goes in the schema of the collection, the only place Chroma 1.3.0 and later take it,
+	/// as Chroma Cloud did.
 	/// </summary>
 	public double? SearchRngEpsilon { get; init; }
 

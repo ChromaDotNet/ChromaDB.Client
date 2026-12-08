@@ -10,7 +10,7 @@ Please do not report a vulnerability in a public issue, discussion or pull reque
 
 Report it privately on GitHub instead: [Report a vulnerability](https://github.com/ChromaDotNet/ChromaDB.Client/security/advisories/new), in the **Security** tab of this repository. Only the maintainers see the report.
 
-Include the version of the package, the version of Chroma or Chroma Cloud, and the steps to reproduce the problem.
+Include the version of the package, the server, Chroma or VecturaDB, with its version and whether it is distributed, and the steps to reproduce the problem.
 
 ## What happens next
 

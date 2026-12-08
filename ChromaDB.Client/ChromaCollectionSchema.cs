@@ -34,8 +34,8 @@ public sealed class ChromaCollectionSchema
 	/// A copy of the schema with a sparse vector index on the metadata key, which holds the sparse vectors of the records, like
 	/// their BM25 vectors. <c>sourceKey</c> is the key of the text they come from, like <c>ChromaSearchKeys.Document</c>; with
 	/// <c>bm25</c> the server applies the inverse document frequency of BM25 to them. <c>sourceKey</c> needs <c>embeddingFunction</c>, as
-	/// Chroma Cloud rejects one without the other: then it throws an <c>ArgumentException</c>. Distributed Chroma, the one Chroma Cloud
-	/// runs on, has sparse vector indexes, and so do the servers that declare them in <c>pre-flight-checks</c>, like VecturaDB: Chroma on a
+	/// Chroma Cloud rejected one without the other: then it throws an <c>ArgumentException</c>. Distributed Chroma, the engine behind Chroma
+	/// Cloud, has sparse vector indexes, and so do the servers that declare them in <c>pre-flight-checks</c>, like VecturaDB: Chroma on a
 	/// single server rejects them.
 	/// </summary>
 	/// <param name="key">The metadata key that holds the sparse vectors.</param>
@@ -50,7 +50,7 @@ public sealed class ChromaCollectionSchema
 	/// A copy of the schema with a BM25 index on the text of the source key, a metadata key or <c>ChromaSearchKeys.Document</c>, with
 	/// the <c>chroma_bm25</c> function, whose vectors the client computes as it writes the records. The index is on the metadata key
 	/// named after the source, like <c>title_bm25</c>, or <c>document_bm25</c> for the documents; a write that gives that key another
-	/// value than a sparse vector throws an <c>ArgumentException</c>. Distributed Chroma, the one Chroma Cloud runs on, has sparse
+	/// value than a sparse vector throws an <c>ArgumentException</c>. Distributed Chroma, the engine behind Chroma Cloud, has sparse
 	/// vector indexes, and so do the servers that declare them in <c>pre-flight-checks</c>, like VecturaDB: with <c>ifSupported</c> the
 	/// client sends the index to Chroma Cloud, to the servers that declare them, and to distributed Chroma that the options name with
 	/// <c>WithDistributedChroma</c>, and leaves it out on the other servers, which reject it, and on Chroma Cloud when its key is longer
@@ -67,8 +67,8 @@ public sealed class ChromaCollectionSchema
 	}
 
 	/// <summary>
-	/// The same as the overload without <c>algorithm</c>, with the algorithm of the index: distributed Chroma, the one Chroma Cloud runs
-	/// on, and VecturaDB keep <c>MaxScore</c> in the schema, Chroma Cloud for the tenants that have it; <c>Wand</c> is the default.
+	/// The same as the overload without <c>algorithm</c>, with the algorithm of the index: distributed Chroma, the engine behind Chroma
+	/// Cloud, and VecturaDB keep <c>MaxScore</c> in the schema, as Chroma Cloud did for the tenants that had it; <c>Wand</c> is the default.
 	/// </summary>
 	/// <param name="key">The metadata key that holds the sparse vectors.</param>
 	/// <param name="algorithm">The algorithm of the index.</param>
@@ -80,7 +80,7 @@ public sealed class ChromaCollectionSchema
 	{
 		if (sourceKey is not null && embeddingFunction is null)
 		{
-			throw new ArgumentException("A source key needs an embedding function: Chroma Cloud rejects one without the other.", nameof(embeddingFunction));
+			throw new ArgumentException("A source key needs an embedding function: Chroma Cloud rejected one without the other.", nameof(embeddingFunction));
 		}
 		var config = new Dictionary<string, object>();
 		if (embeddingFunction is not null)
@@ -131,7 +131,7 @@ public sealed class ChromaCollectionSchema
 
 	/// <summary>
 	/// A copy of the schema whose collection is encrypted with a customer-managed key of Google Cloud KMS, as <c>set_cmek</c> of the
-	/// Python client of Chroma. Distributed Chroma, the one Chroma Cloud runs on, keeps the key in the schema. A resource that is not
+	/// Python client of Chroma. Distributed Chroma, the engine behind Chroma Cloud, keeps the key in the schema. A resource that is not
 	/// <c>projects/{project}/locations/{location}/keyRings/{key ring}/cryptoKeys/{key}</c> throws an <c>ArgumentException</c>.
 	/// </summary>
 	/// <param name="resource">The resource name of the key.</param>

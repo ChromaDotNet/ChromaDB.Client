@@ -21,4 +21,4 @@ The client serializes with metadata generated at build time, so it works in appl
 
 The values of metadata and filters can be `string`, the numeric types, `bool`, `DateTime`, `DateTimeOffset`, `Guid`, `JsonElement`, arrays and lists of strings, numbers and booleans, `List<object>` and `object[]`. Other types work only where reflection is on, as without trimming.
 
-The CI publishes `Samples/ChromaDB.Client.TrimmingTest` with trimming and with NativeAOT, on .NET 10 and on .NET 11, with every warning as an error, and runs it against Chroma 1.5.9. With `CHROMA_HOST`, `CHROMA_API_KEY`, `CHROMA_TENANT` and `CHROMA_DATABASE`, it runs against Chroma Cloud.
+The CI publishes `Samples/ChromaDB.Client.TrimmingTest` with trimming and with NativeAOT, on .NET 10 and on .NET 11, with every warning as an error, and runs it against Chroma 1.5.9.

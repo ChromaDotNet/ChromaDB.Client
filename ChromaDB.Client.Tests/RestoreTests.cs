@@ -40,7 +40,7 @@ public class RestoreServerTests : ChromaTestsBase
 	[Test]
 	public async Task OldSettingsInTheMetadataNextToASchema()
 	{
-		Assume.That(DistributedChroma, Is.False, "Distributed Chroma, the one Chroma Cloud runs on, has SPANN and refuses HNSW settings.");
+		Assume.That(DistributedChroma, Is.False, "Distributed Chroma, the engine behind Chroma Cloud, has SPANN and refuses HNSW settings.");
 		var client = new ChromaClient(BaseConfigurationOptions, HttpClient);
 		var name = $"collection{Random.Shared.Next()}";
 		await client.CreateCollectionAsync(new ChromaCollectionDefinition(name) { Configuration = new() { Space = ChromaSpace.Cosine, Hnsw = new() { MaxNeighbors = 20, EfConstruction = 120 } } });

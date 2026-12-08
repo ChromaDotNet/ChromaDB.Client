@@ -191,8 +191,8 @@ internal sealed class ChromaHttpClient
 		}
 	}
 
-	// Whether the server takes sparse vector indexes, so the client sends the indexes added with ifSupported: distributed Chroma, the one
-	// Chroma Cloud runs on, on Chroma Cloud and elsewhere when the options name it, and a server that declares them in the server block
+	// Whether the server takes sparse vector indexes, so the client sends the indexes added with ifSupported: distributed Chroma, the engine
+	// behind Chroma Cloud, on Chroma Cloud and elsewhere when the options name it, and a server that declares them in the server block
 	// of pre-flight-checks, like VecturaDB. Chroma and distributed Chroma send no block: a server that says what it is in the block is
 	// what it says, whatever the options say, and one whose pre-flight-checks cannot be read is what the options say.
 	public async Task<bool> SupportsSparseVectorIndexes(CancellationToken cancellationToken)
@@ -294,7 +294,7 @@ internal sealed class ChromaHttpClient
 	private bool? KnownSparseVectorIndexes()
 		=> IsChromaCloud ? true : _server.PreFlightChecks is { IsCurrent: true } checks ? SparseVectorIndexesFrom(checks.Value) : null;
 
-	// Distributed Chroma, the one Chroma Cloud runs on: Chroma Cloud, or a server that the options call distributed Chroma, which does not
+	// Distributed Chroma, the engine behind Chroma Cloud: Chroma Cloud, or a server that the options call distributed Chroma, which does not
 	// send it in pre-flight-checks. A server that says what it is in the server block, like VecturaDB, a single node, is what it says,
 	// whatever the options say; one whose pre-flight-checks cannot be read is what the options say.
 	public async Task<bool> IsDistributedChroma(CancellationToken cancellationToken)
