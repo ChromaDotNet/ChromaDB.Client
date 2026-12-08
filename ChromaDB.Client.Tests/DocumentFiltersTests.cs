@@ -4,7 +4,7 @@ using NUnit.Framework;
 
 namespace ChromaDB.Client.Tests;
 
-// KD-56 and KD-57: on distributed Chroma, the one Chroma Cloud runs on, a filter on the documents gives the wrong records, also in a
+// KD-56 and KD-57: on distributed Chroma, the engine behind Chroma Cloud, a filter on the documents gives the wrong records, also in a
 // delete: a $regex whose pattern takes an empty text finds every record and its $not_regex none, and, once the records are indexed, a
 // $contains of fewer than 3 characters finds none and its $not_contains every record. Such a filter throws on Chroma Cloud before any
 // request, and on a server that the options call distributed Chroma before the operation, in every read and delete, also inside $and,
@@ -96,7 +96,7 @@ public class DocumentFiltersTests
 	{
 		var server = new Server();
 		var ex = Assert.ThrowsAsync<ArgumentException>(() => Run(Client(server, Cloud), operation, filter));
-		Assert.That(ex!.Message, Does.StartWith("On distributed Chroma, the one Chroma Cloud runs on, the ").And.Contain("gives the wrong records"));
+		Assert.That(ex!.Message, Does.StartWith("On distributed Chroma, the engine behind Chroma Cloud, the ").And.Contain("gives the wrong records"));
 		Assert.That(server.Paths, Is.Empty);
 	}
 
@@ -107,7 +107,7 @@ public class DocumentFiltersTests
 	{
 		var server = new Server();
 		var ex = Assert.ThrowsAsync<ArgumentException>(() => Run(Client(server, Local, distributed: true), operation, filter));
-		Assert.That(ex!.Message, Does.StartWith("On distributed Chroma, the one Chroma Cloud runs on, the ").And.Contain("gives the wrong records"));
+		Assert.That(ex!.Message, Does.StartWith("On distributed Chroma, the engine behind Chroma Cloud, the ").And.Contain("gives the wrong records"));
 		Assert.That(server.Paths, Is.EqualTo(new[] { "pre-flight-checks" }));
 	}
 

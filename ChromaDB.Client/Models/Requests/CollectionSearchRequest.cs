@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace ChromaDB.Client.Models.Requests;
 
 // The request of the Search API, as the Python client of Chroma sends it: "filter" is the where clause itself, not the
-// {"where_clause": ...} of the OpenAPI description of Chroma 1.5.9, which Chroma Cloud rejects with 422.
+// {"where_clause": ...} of the OpenAPI description of Chroma 1.5.9, which Chroma Cloud rejected with 422.
 internal class CollectionSearchRequest
 {
 	[JsonPropertyName("searches")]

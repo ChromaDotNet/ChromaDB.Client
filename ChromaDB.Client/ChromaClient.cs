@@ -202,7 +202,7 @@ public class ChromaClient : IDisposable
 		var hasSpann = configuration.TryGetProperty("spann", out var spann) && spann.ValueKind == System.Text.Json.JsonValueKind.Object;
 		if (settings.Hnsw is not null && !hasHnsw && hasSpann)
 		{
-			return "The collection has a SPANN index, as on distributed Chroma, the one Chroma Cloud runs on, which ignores HNSW settings: set Spann instead.";
+			return "The collection has a SPANN index, as on distributed Chroma, the engine behind Chroma Cloud, which ignores HNSW settings: set Spann instead.";
 		}
 		if (settings.Spann is not null && !hasSpann && hasHnsw)
 		{
@@ -332,7 +332,7 @@ public class ChromaClient : IDisposable
 	/// <summary>
 	/// The same client, with the tenant and the database of its credentials, which the server tells in <c>auth/identity</c>, as the
 	/// <c>CloudClient</c> of the Python client of Chroma does. The tenant is taken unless it is <c>*</c>; the database only when the
-	/// credentials have exactly one, other than <c>*</c>: on Chroma Cloud an API key for one database gives both, an API key for a
+	/// credentials have exactly one, other than <c>*</c>: on Chroma Cloud an API key for one database gave both, an API key for a
 	/// whole tenant only the tenant. A tenant or a database of the options other than the default one must match the one the
 	/// credentials give, when they give one, otherwise it throws a <c>ChromaException</c>; with several databases in the credentials,
 	/// the one of the options stays as it is, as in the Python client. The same <c>HttpClient</c> and what this client learned about
@@ -492,7 +492,7 @@ public class ChromaClient : IDisposable
 
 	/// <summary>
 	/// A collection by its Chroma Resource Name, <c>&lt;tenant resource name&gt;:&lt;database&gt;:&lt;collection&gt;</c>, as in the
-	/// JavaScript client of Chroma: on distributed Chroma, the one Chroma Cloud runs on, once <c>UpdateTenantAsync</c> has given the
+	/// JavaScript client of Chroma: on distributed Chroma, the engine behind Chroma Cloud, once <c>UpdateTenantAsync</c> has given the
 	/// tenant its resource name. The operation is hidden in the OpenAPI description. On Chroma Cloud this request, sent with an API key
 	/// limited to one database and with an API key for the whole tenant, got <c>403</c>, also for a collection of that tenant.
 	/// </summary>
@@ -758,7 +758,7 @@ public class ChromaClient : IDisposable
 
 	/// <summary>
 	/// Whether the server takes sparse vector indexes, like the BM25 index of <c>WithBm25Index</c>: whether the client sends the indexes
-	/// added with <c>ifSupported</c>. Distributed Chroma, the one Chroma Cloud runs on, takes them: on Chroma Cloud, and elsewhere when
+	/// added with <c>ifSupported</c>. Distributed Chroma, the engine behind Chroma Cloud, takes them: on Chroma Cloud, and elsewhere when
 	/// the options name it with <c>WithDistributedChroma</c>. So do the servers that declare them in <c>pre-flight-checks</c>, like
 	/// VecturaDB. A single Chroma server does not. On Chroma Cloud the answer costs no request; on the other servers it comes from
 	/// <c>pre-flight-checks</c>, which the client asks once and again after two minutes, as the other things it learns about the server.
@@ -784,7 +784,7 @@ public class ChromaClient : IDisposable
 		=> _httpClient.ProbeSparseVectorIndexesSynchronously();
 
 	/// <summary>
-	/// Resets the server and returns its answer. Chroma Cloud does not allow it to an API key.
+	/// Resets the server and returns its answer. Chroma Cloud did not allow it to an API key.
 	/// </summary>
 	/// <param name="cancellationToken">The token that cancels the operation.</param>
 	/// <returns>Whether the server was reset.</returns>
@@ -813,7 +813,7 @@ public class ChromaClient : IDisposable
 		});
 
 	/// <summary>
-	/// Creates a tenant with the given name. Chroma Cloud does not allow it to an API key.
+	/// Creates a tenant with the given name. Chroma Cloud did not allow it to an API key.
 	/// </summary>
 	/// <param name="name">The name of the tenant.</param>
 	/// <param name="cancellationToken">The token that cancels the operation.</param>
@@ -842,7 +842,7 @@ public class ChromaClient : IDisposable
 		});
 
 	/// <summary>
-	/// Sets the name of the tenant in the resource names of distributed Chroma, the one Chroma Cloud runs on, like the CRN of a collection.
+	/// Sets the name of the tenant in the resource names of distributed Chroma, the engine behind Chroma Cloud, like the CRN of a collection.
 	/// </summary>
 	/// <param name="name">The name of the tenant.</param>
 	/// <param name="resourceName">The resource name of the tenant, the first part of the CRNs of its collections.</param>

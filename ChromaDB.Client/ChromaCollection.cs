@@ -122,7 +122,7 @@ public class ChromaCollection
 	/// <summary>
 	/// The distance function of the collection.
 	/// From the <c>hnsw:space</c> metadata, which every tested Chroma sends back, or from <c>hnsw.space</c> of the configuration,
-	/// which Chroma 1.0.6 and later send, or from <c>spann.space</c>, which Chroma Cloud sends with <c>hnsw</c> null.
+	/// which Chroma 1.0.6 and later send, or from <c>spann.space</c>, which Chroma Cloud sent with <c>hnsw</c> null.
 	/// On Chroma 0.x, which keeps the space only in that metadata, a collection without it uses <c>l2</c>, the default of Chroma:
 	/// a collection the client reads from a 0.x server has then <c>L2</c>.
 	/// Null when none is there on the other servers: Chroma 0.5.4 to 1.0.5 send <c>hnsw_configuration.space</c>,

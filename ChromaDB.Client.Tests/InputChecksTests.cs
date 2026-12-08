@@ -187,7 +187,7 @@ public class InputChecksTests
 		Assert.That(server.Bodies.Where(x => x.Path.EndsWith("/add")).Select(x => x.Body.GetProperty("ids").GetArrayLength()), Is.EqualTo(new[] { 300, 1 }));
 	}
 
-	// Distributed Chroma, the one Chroma Cloud runs on, installed elsewhere: the options say it. Chroma Cloud is distributed Chroma too,
+	// Distributed Chroma, the engine behind Chroma Cloud, installed elsewhere: the options say it. Chroma Cloud is distributed Chroma too,
 	// whatever the options say of distributed Chroma, and stays Chroma Cloud; DistributedChroma is only what the options say.
 	[Test]
 	public void DistributedChroma()

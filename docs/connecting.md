@@ -67,7 +67,7 @@ var options = ChromaConfigurationOptions.FromConnectionString("Endpoint=https://
 
 ## Distributed Chroma
 
-Distributed Chroma is the one Chroma Cloud runs on. Installed elsewhere, as with the Helm chart of Chroma or an operator, it answers like a single Chroma server to the questions the client could ask it: the same version, `1.0.0`, and no list of what it serves in `pre-flight-checks`. The options say it:
+Distributed Chroma is the engine behind Chroma Cloud. Installed elsewhere, as with the Helm chart of Chroma or an operator, it answers like a single Chroma server to the questions the client could ask it: the same version, `1.0.0`, and no list of what it serves in `pre-flight-checks`. The options say it:
 
 ```csharp
 var options = new ChromaConfigurationOptions(uri: "http://chroma.internal:8000").WithDistributedChroma();

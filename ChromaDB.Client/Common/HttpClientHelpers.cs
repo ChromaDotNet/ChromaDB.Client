@@ -255,7 +255,7 @@ internal static partial class HttpClientHelpers
 			return new ChromaException($"{message ?? httpResponseMessage.StatusCode.ToString()}: {httpRequestMessage.Method} {httpRequestMessage.RequestUri?.AbsolutePath}") { StatusCode = httpResponseMessage.StatusCode, ErrorType = errorType };
 		}
 		var text = message ?? $"Unexpected status code: {httpResponseMessage.StatusCode}.";
-		// A conflict and a stale read of a conditional transaction, as the JavaScript client of Chroma tells them: Chroma Cloud names a
+		// A conflict and a stale read of a conditional transaction, as the JavaScript client of Chroma tells them: Chroma Cloud named a
 		// conflict ChromaError, with the message "conditional write conflict".
 		return (int)httpResponseMessage.StatusCode switch
 		{

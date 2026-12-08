@@ -11,7 +11,7 @@ public sealed class ChromaBackupOptions
 	public IReadOnlyList<string>? Collections { get; init; }
 
 	/// <summary>
-	/// The records of one get, from 1 to 300: 300 is the most that Chroma Cloud answers. 100 by default, as the copy command of the CLI.
+	/// The records of one get, from 1 to 300: 300 is the most that Chroma Cloud answered. 100 by default, as the copy command of the CLI.
 	/// </summary>
 	public int BatchSize { get; init; } = 100;
 

@@ -21,7 +21,7 @@ public class ChromaConfigurationOptions
 
 	private bool? _chromaCloud;
 	/// <summary>
-	/// Whether the server is distributed Chroma, the one Chroma Cloud runs on: Chroma Cloud, or the options say so with
+	/// Whether the server is distributed Chroma, the engine behind Chroma Cloud: Chroma Cloud, or the options say so with
 	/// <c>WithDistributedChroma</c>, or <c>Distributed=true</c> in the connection string. Chroma Cloud is distributed Chroma whatever the
 	/// options say of it, and keeps its quotas; distributed Chroma alone has none of them.
 	/// </summary>
@@ -316,7 +316,7 @@ public class ChromaConfigurationOptions
 		=> new(this) { _chromaCloud = chromaCloud };
 
 	/// <summary>
-	/// A copy of these options that says whether the server is distributed Chroma, the one Chroma Cloud runs on, installed elsewhere, like
+	/// A copy of these options that says whether the server is distributed Chroma, the engine behind Chroma Cloud, installed elsewhere, like
 	/// with the Helm chart of Chroma or an operator. On distributed Chroma the client sends the indexes added with <c>ifSupported</c>,
 	/// throws before a filter on the documents that distributed Chroma gets wrong (KD-56, KD-57), and deletes a collection or a database
 	/// in one request. A server that says what it is in the server block of <c>pre-flight-checks</c>, like VecturaDB, is what it says,
@@ -390,7 +390,7 @@ public class ChromaConfigurationOptions
 
 	/// <summary>
 	/// Batches of at most <c>maxBatchSize</c> records, or of the <c>max_batch_size</c> of the server if smaller. For a server whose
-	/// limit differs from the one it declares, like Chroma Cloud, which declares 1000 but takes 300 records per write by default.
+	/// limit differs from the one it declares, like Chroma Cloud, which declared 1000 but took 300 records per write by default.
 	/// </summary>
 	/// <param name="maxBatchSize">The most records in a request.</param>
 	/// <returns>The new options; these do not change.</returns>

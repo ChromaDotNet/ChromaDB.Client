@@ -162,7 +162,7 @@ public class CollectionSettingsServerTests : ChromaTestsBase
 		Assert.That(configuration.GetProperty("embedding_function").GetProperty("name").GetString(), Is.EqualTo("openai"));
 	}
 
-	// A BM25 index added with ifSupported: distributed Chroma, the one Chroma Cloud runs on, on Chroma Cloud and when the options name
+	// A BM25 index added with ifSupported: distributed Chroma, the engine behind Chroma Cloud, on Chroma Cloud and when the options name
 	// it, and the servers that declare sparse vector indexes create the collection with it, every other server without it, as it
 	// rejects them. SupportsSparseVectorIndexes says which before, in both methods, the synchronous one with a request of its own.
 	[Test]
@@ -226,12 +226,12 @@ public class CollectionSettingsServerTests : ChromaTestsBase
 		}
 	}
 
-	// Distributed Chroma, the one Chroma Cloud runs on, takes SPANN settings in the configuration, next to a sparse vector index in the
+	// Distributed Chroma, the engine behind Chroma Cloud, takes SPANN settings in the configuration, next to a sparse vector index in the
 	// schema.
 	[Test]
 	public async Task SettingsOfDistributedChroma()
 	{
-		Assume.That(DistributedChroma, Is.True, "The test is for distributed Chroma, the one Chroma Cloud runs on.");
+		Assume.That(DistributedChroma, Is.True, "The test is for distributed Chroma, the engine behind Chroma Cloud.");
 		var client = new ChromaClient(BaseConfigurationOptions, HttpClient);
 		var collection = await client.CreateCollectionAsync(new ChromaCollectionDefinition($"collection{Random.Shared.Next()}")
 		{
@@ -250,7 +250,7 @@ public class CollectionSettingsServerTests : ChromaTestsBase
 	[Test]
 	public async Task CustomerManagedKey()
 	{
-		Assume.That(DistributedChroma, Is.True, "The test is for distributed Chroma, the one Chroma Cloud runs on.");
+		Assume.That(DistributedChroma, Is.True, "The test is for distributed Chroma, the engine behind Chroma Cloud.");
 		var client = new ChromaClient(BaseConfigurationOptions, HttpClient);
 		const string key = "projects/p/locations/us/keyRings/r/cryptoKeys/k";
 		var collection = await client.CreateCollectionAsync(new ChromaCollectionDefinition($"collection{Random.Shared.Next()}") { Schema = new ChromaCollectionSchema().WithGcpCmek(key) });
