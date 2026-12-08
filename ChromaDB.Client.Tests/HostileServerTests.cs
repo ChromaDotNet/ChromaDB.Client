@@ -10,7 +10,8 @@ using NUnit.Framework;
 namespace ChromaDB.Client.Tests;
 
 // What the client does with a server that answers in a way it should not: a redirect to another server, an error with a huge body,
-// an answer larger than the client takes. Servers of HttpListener on free ports of 127.0.0.1 and 127.0.0.2.
+// an answer larger than the client takes. Servers of HttpListener on free ports of 127.0.0.1 and 127.0.0.2, each started once for
+// the fixture and given the handler of each test: on macOS 15 x64, with .NET 10, the Start of an HttpListener on an address takes 5 s.
 [TestFixture]
 public class HostileServerTests
 {
@@ -20,18 +21,49 @@ public class HostileServerTests
 		DependencyInjection,
 	}
 
+	// Started by the first test that uses them, so that without 127.0.0.2, as on macOS without an alias of lo0, only the tests on it fail.
+	Server? chroma;
+	Server? second;
+	Server? other;
+
+	Server Chroma => chroma ??= new Server("127.0.0.1");
+
+	// Another port of 127.0.0.1.
+	Server Second => second ??= new Server("127.0.0.1");
+
+	Server Other => other ??= new Server("127.0.0.2");
+
+	// A request that comes after the end of its test finds no handler.
+	[TearDown]
+	public void RemoveHandlers()
+	{
+		foreach (var server in new[] { chroma, second, other })
+		{
+			if (server is not null)
+			{
+				server.Handle = null;
+			}
+		}
+	}
+
+	[OneTimeTearDown]
+	public void StopServers()
+	{
+		chroma?.Dispose();
+		second?.Dispose();
+		other?.Dispose();
+	}
+
 	[Test]
 	public async Task TokenNotSentToTheHostOfARedirect([Values] ChromaTokenTransportHeader header, [Values] ClientKind kind)
 	{
-		using var other = Listen("127.0.0.2", out var otherPort);
 		var seen = new List<string>();
-		_ = Serve(other, async c =>
+		var otherPort = Serve(Other, async c =>
 		{
 			lock (seen) seen.Add(c.Request.Headers["X-Chroma-Token"] ?? c.Request.Headers["Authorization"] ?? "");
 			await Answer(c, 200, "\"1.0.0\"");
 		});
-		using var chroma = Listen("127.0.0.1", out var port);
-		_ = Serve(chroma, c => Redirect(c, 307, $"http://127.0.0.2:{otherPort}{c.Request.Url!.AbsolutePath}"));
+		var port = Serve(Chroma, c => Redirect(c, 307, $"http://127.0.0.2:{otherPort}{c.Request.Url!.AbsolutePath}"));
 		var options = new ChromaConfigurationOptions($"http://127.0.0.1:{port}/").WithChromaToken("secret-token", header);
 		using var provider = kind == ClientKind.DependencyInjection ? new ServiceCollection().AddChromaClient(_ => options).BuildServiceProvider() : null;
 		using var client = provider?.GetRequiredService<ChromaClient>() ?? new ChromaClient(options);
@@ -46,10 +78,8 @@ public class HostileServerTests
 	[Test]
 	public void AnswerFromAnotherServerWithAnHttpClientThatFollowsRedirects()
 	{
-		using var other = Listen("127.0.0.2", out var otherPort);
-		_ = Serve(other, c => Answer(c, 200, "\"1.0.0\""));
-		using var chroma = Listen("127.0.0.1", out var port);
-		_ = Serve(chroma, c => Redirect(c, 302, $"http://127.0.0.2:{otherPort}{c.Request.Url!.AbsolutePath}"));
+		var otherPort = Serve(Other, c => Answer(c, 200, "\"1.0.0\""));
+		var port = Serve(Chroma, c => Redirect(c, 302, $"http://127.0.0.2:{otherPort}{c.Request.Url!.AbsolutePath}"));
 		using var httpClient = new HttpClient();
 		var client = new ChromaClient(new ChromaConfigurationOptions($"http://127.0.0.1:{port}/").WithChromaToken("secret-token"), httpClient);
 		var ex = Assert.ThrowsAsync<ChromaException>(() => client.GetVersionAsync());
@@ -60,10 +90,8 @@ public class HostileServerTests
 	[Test]
 	public void AnswerFromAnotherServerWithAPrimaryHandlerOfTheApplication()
 	{
-		using var other = Listen("127.0.0.2", out var otherPort);
-		_ = Serve(other, c => Answer(c, 200, "\"1.0.0\""));
-		using var chroma = Listen("127.0.0.1", out var port);
-		_ = Serve(chroma, c => Redirect(c, 302, $"http://127.0.0.2:{otherPort}{c.Request.Url!.AbsolutePath}"));
+		var otherPort = Serve(Other, c => Answer(c, 200, "\"1.0.0\""));
+		var port = Serve(Chroma, c => Redirect(c, 302, $"http://127.0.0.2:{otherPort}{c.Request.Url!.AbsolutePath}"));
 		using var provider = new ServiceCollection()
 			.AddChromaClient(_ => new ChromaConfigurationOptions($"http://127.0.0.1:{port}/"), b => b.ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler()))
 			.BuildServiceProvider();
@@ -74,11 +102,9 @@ public class HostileServerTests
 	[Test]
 	public void RedirectToAnotherPortIsRefused()
 	{
-		using var other = Listen("127.0.0.1", out var otherPort);
 		var hits = 0;
-		_ = Serve(other, c => { Interlocked.Increment(ref hits); return Answer(c, 200, "\"1.0.0\""); });
-		using var chroma = Listen("127.0.0.1", out var port);
-		_ = Serve(chroma, c => Redirect(c, 308, $"http://127.0.0.1:{otherPort}{c.Request.Url!.AbsolutePath}"));
+		var otherPort = Serve(Second, c => { Interlocked.Increment(ref hits); return Answer(c, 200, "\"1.0.0\""); });
+		var port = Serve(Chroma, c => Redirect(c, 308, $"http://127.0.0.1:{otherPort}{c.Request.Url!.AbsolutePath}"));
 		using var client = new ChromaClient(new ChromaConfigurationOptions($"http://127.0.0.1:{port}/"));
 		Assert.ThrowsAsync<ChromaException>(() => client.GetVersionAsync());
 		Assert.That(hits, Is.Zero);
@@ -92,9 +118,8 @@ public class HostileServerTests
 	[TestCase(303, "GET", "")]
 	public async Task RedirectOnTheSameServerKeepsWhatItMust(int status, string method, string body)
 	{
-		using var chroma = Listen("127.0.0.1", out var port);
 		var seen = new List<(string Method, string Body, string? Token, string? ContentType)>();
-		_ = Serve(chroma, async c =>
+		var port = Serve(Chroma, async c =>
 		{
 			if (c.Request.Url!.AbsolutePath.EndsWith("/start"))
 			{
@@ -126,9 +151,8 @@ public class HostileServerTests
 	[Test]
 	public void RedirectsBeyondTheLimitAreAChromaException()
 	{
-		using var chroma = Listen("127.0.0.1", out var port);
 		var hits = 0;
-		_ = Serve(chroma, c => Redirect(c, 302, $"/api/v2/hop{Interlocked.Increment(ref hits)}"));
+		var port = Serve(Chroma, c => Redirect(c, 302, $"/api/v2/hop{Interlocked.Increment(ref hits)}"));
 		using var client = new ChromaClient(new ChromaConfigurationOptions($"http://127.0.0.1:{port}/"));
 		var ex = Assert.ThrowsAsync<ChromaException>(() => client.GetVersionAsync());
 		Assert.That(ex!.Message, Does.Contain($"more than {ChromaHttpClient.MaxRedirects} times"));
@@ -151,8 +175,7 @@ public class HostileServerTests
 	[Test]
 	public void ErrorMessageOfAHugeBodyIsBounded()
 	{
-		using var chroma = Listen("127.0.0.1", out var port);
-		_ = Serve(chroma, c => Answer(c, 500, "{\"error\":\"InternalError\",\"message\":\"" + new string('a', 10 << 20) + "\"}"));
+		var port = Serve(Chroma, c => Answer(c, 500, "{\"error\":\"InternalError\",\"message\":\"" + new string('a', 10 << 20) + "\"}"));
 		using var client = new ChromaClient(new ChromaConfigurationOptions($"http://127.0.0.1:{port}/"));
 		var ex = Assert.ThrowsAsync<ChromaException>(() => client.GetVersionAsync());
 		Assert.That(ex!.Message.Length, Is.LessThanOrEqualTo(HttpClientHelpers.MaxErrorMessageLength + " (truncated)".Length));
@@ -162,8 +185,7 @@ public class HostileServerTests
 	[Test]
 	public void ErrorMessageThatIsNotJsonIsBounded()
 	{
-		using var chroma = Listen("127.0.0.1", out var port);
-		_ = Serve(chroma, c => Answer(c, 502, new string('b', 1 << 20)));
+		var port = Serve(Chroma, c => Answer(c, 502, new string('b', 1 << 20)));
 		using var client = new ChromaClient(new ChromaConfigurationOptions($"http://127.0.0.1:{port}/"));
 		var ex = Assert.ThrowsAsync<ChromaException>(() => client.GetVersionAsync());
 		Assert.That(ex!.Message, Does.StartWith("Couldn't parse the incoming error message body: bbb"));
@@ -174,8 +196,7 @@ public class HostileServerTests
 	[Test]
 	public void ShortErrorMessageIsKept()
 	{
-		using var chroma = Listen("127.0.0.1", out var port);
-		_ = Serve(chroma, c => Answer(c, 400, "{\"error\":\"InvalidArgumentError\",\"message\":\"bad\"}"));
+		var port = Serve(Chroma, c => Answer(c, 400, "{\"error\":\"InvalidArgumentError\",\"message\":\"bad\"}"));
 		using var client = new ChromaClient(new ChromaConfigurationOptions($"http://127.0.0.1:{port}/"));
 		var ex = Assert.ThrowsAsync<ChromaException>(() => client.GetVersionAsync());
 		Assert.That(ex!.Message, Is.EqualTo("bad"));
@@ -186,8 +207,7 @@ public class HostileServerTests
 	[Test]
 	public void AnswerLargerThanTheLimitIsAChromaException()
 	{
-		using var chroma = Listen("127.0.0.1", out var port);
-		_ = Serve(chroma, c => Stream(c, "\"", Encoding.ASCII.GetBytes(new string('a', 1 << 20)), 1024));
+		var port = Serve(Chroma, c => Stream(c, "\"", Encoding.ASCII.GetBytes(new string('a', 1 << 20)), 1024));
 		using var httpClient = new HttpClient();
 		var client = new ChromaClient(new ChromaConfigurationOptions($"http://127.0.0.1:{port}/").WithMaxResponseSize(16 << 20), httpClient);
 		var ex = Assert.ThrowsAsync<ChromaException>(() => client.GetVersionAsync());
@@ -198,8 +218,7 @@ public class HostileServerTests
 	[Test]
 	public void AnswerLargerThanTheDefaultLimitIsAChromaException()
 	{
-		using var chroma = Listen("127.0.0.1", out var port);
-		_ = Serve(chroma, async c =>
+		var port = Serve(Chroma, async c =>
 		{
 			c.Response.StatusCode = 200;
 			c.Response.ContentLength64 = (512L << 20) + 1;
@@ -220,8 +239,7 @@ public class HostileServerTests
 	public async Task AnswerOfExactlyTheLimit(bool chunked)
 	{
 		const string body = "\"0123456789\"";
-		using var chroma = Listen("127.0.0.1", out var port);
-		_ = Serve(chroma, async c =>
+		var port = Serve(Chroma, async c =>
 		{
 			var bytes = Encoding.ASCII.GetBytes(body);
 			c.Response.StatusCode = 200;
@@ -255,8 +273,7 @@ public class HostileServerTests
 	[Test]
 	public void SlowBodyGoesInTheTimeoutOfTheHttpClient()
 	{
-		using var chroma = Listen("127.0.0.1", out var port);
-		_ = Serve(chroma, async c =>
+		var port = Serve(Chroma, async c =>
 		{
 			c.Response.StatusCode = 200;
 			c.Response.SendChunked = true;
@@ -283,8 +300,7 @@ public class HostileServerTests
 	[Test]
 	public void CancellationDuringTheBodyIsACancellation()
 	{
-		using var chroma = Listen("127.0.0.1", out var port);
-		_ = Serve(chroma, async c =>
+		var port = Serve(Chroma, async c =>
 		{
 			c.Response.StatusCode = 200;
 			c.Response.SendChunked = true;
@@ -307,33 +323,56 @@ public class HostileServerTests
 		Assert.That(DateTime.UtcNow - started, Is.LessThan(TimeSpan.FromSeconds(4)));
 	}
 
-	static HttpListener Listen(string address, out int port)
+	// The handler of the requests of this test; the port of the server.
+	static int Serve(Server server, Func<HttpListenerContext, Task> handle)
 	{
-		var socket = new TcpListener(IPAddress.Parse(address), 0);
-		socket.Start();
-		port = ((IPEndPoint)socket.LocalEndpoint).Port;
-		socket.Stop();
-		var listener = new HttpListener();
-		listener.Prefixes.Add($"http://{address}:{port}/");
-		listener.Start();
-		return listener;
+		server.Handle = handle;
+		return server.Port;
 	}
 
-	static async Task Serve(HttpListener listener, Func<HttpListenerContext, Task> handle)
+	sealed class Server : IDisposable
 	{
-		while (listener.IsListening)
+		readonly HttpListener listener = new();
+		Func<HttpListenerContext, Task>? handle;
+
+		public Server(string address)
 		{
-			HttpListenerContext context;
-			try
-			{
-				context = await listener.GetContextAsync();
-			}
-			catch (Exception)
-			{
-				return;
-			}
-			_ = Task.Run(() => handle(context));
+			var socket = new TcpListener(IPAddress.Parse(address), 0);
+			socket.Start();
+			Port = ((IPEndPoint)socket.LocalEndpoint).Port;
+			socket.Stop();
+			listener.Prefixes.Add($"http://{address}:{Port}/");
+			listener.Start();
+			_ = Listen();
 		}
+
+		public int Port { get; }
+
+		public Func<HttpListenerContext, Task>? Handle
+		{
+			get => Volatile.Read(ref handle);
+			set => Volatile.Write(ref handle, value);
+		}
+
+		async Task Listen()
+		{
+			while (listener.IsListening)
+			{
+				HttpListenerContext context;
+				try
+				{
+					context = await listener.GetContextAsync();
+				}
+				catch (Exception)
+				{
+					return;
+				}
+				var handler = Handle;
+				_ = Task.Run(() => handler is null ? Answer(context, 500, "\"No test is running.\"") : handler(context));
+			}
+		}
+
+		public void Dispose() => listener.Close();
 	}
 
 	static async Task Stream(HttpListenerContext context, string start, byte[] chunk, int count)
