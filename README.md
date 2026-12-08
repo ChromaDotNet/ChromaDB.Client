@@ -10,7 +10,7 @@
 
 [![Open in GitHub Codespaces](https://img.shields.io/badge/GitHub%20Codespaces-Open-blue?logo=github)](https://codespaces.new/ChromaDotNet/ChromaDB.Client?quickstart=1)
 
-_ChromaDB.Client_, published on NuGet as `ChromaDotNet.Client`, is a .NET client for Chroma and Chroma Cloud. It covers:
+_ChromaDB.Client_, published on NuGet as `ChromaDotNet.Client`, is a .NET client for Chroma, on a single node and distributed, the engine behind Chroma Cloud. It covers:
 
 - collections, tenants and databases;
 - writing and reading records, and nearest neighbor queries with filters;
