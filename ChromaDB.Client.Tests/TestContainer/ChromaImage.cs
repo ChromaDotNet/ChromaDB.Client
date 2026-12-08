@@ -5,7 +5,7 @@ namespace ChromaDB.Client.Tests.TestContainer;
 // The Chroma image the tests run against, from CHROMA_IMAGE, and its version, which tells the tests what the server supports.
 public static class ChromaImage
 {
-	// Against a server already running (CHROMA_TEST_URI), like Chroma Cloud, the tests take the latest release unless CHROMA_IMAGE says otherwise.
+	// Against a server already running (CHROMA_TEST_URI), like VecturaDB in the CI, the tests take the latest release unless CHROMA_IMAGE says otherwise.
 	public static readonly string Name = Environment.GetEnvironmentVariable("CHROMA_IMAGE") is { Length: > 0 } image ? image
 		: Environment.GetEnvironmentVariable("CHROMA_TEST_URI") is { Length: > 0 } ? "chromadb/chroma:latest"
 		: "chromadb/chroma:0.6.3";

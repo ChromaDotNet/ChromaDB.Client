@@ -9,7 +9,7 @@ dotnet build
 dotnet test
 ```
 
-`dotnet test` starts a Chroma container for each test fixture with Testcontainers, so Docker must be running. The variables that choose the Chroma version, the v1 API, a tenant and a database, or a server already running like Chroma Cloud are described in [Tests](#tests). `-p:ChromaClientTargetFramework=netstandard2.0` runs the tests against the .NET Standard 2.0 builds of the packages, and `-p:TestTargetFramework=net11.0` builds and runs them on another .NET, as an application on it is built.
+`dotnet test` starts a Chroma container for each test fixture with Testcontainers, so Docker must be running. The variables that choose the Chroma version, the v1 API, a tenant and a database, or a server already running, like VecturaDB in the CI, are described in [Tests](#tests). `-p:ChromaClientTargetFramework=netstandard2.0` runs the tests against the .NET Standard 2.0 builds of the packages, and `-p:TestTargetFramework=net11.0` builds and runs them on another .NET, as an application on it is built.
 
 ## Pull requests
 
@@ -26,12 +26,12 @@ The CI runs the tests on .NET 10 against several Chroma versions, and on .NET 11
 
 `dotnet test` starts a Chroma container for each test fixture: `chromadb/chroma:0.6.3`, unless `CHROMA_IMAGE` names another image. `CHROMA_TEST_API_VERSION=v1` runs the tests with the v1 API.
 
-With `CHROMA_TEST_URI`, the tests run against a server that is already running, like Chroma Cloud, and take it for the latest Chroma unless `CHROMA_IMAGE` says otherwise:
+With `CHROMA_TEST_URI`, the tests run against a server that is already running, like VecturaDB in the CI, and take it for the latest Chroma unless `CHROMA_IMAGE` says otherwise:
 
 - `CHROMA_TEST_TOKEN` goes in `X-Chroma-Token`;
 - `CHROMA_TEST_TENANT` and `CHROMA_TEST_DATABASE` are used as they are, not created;
-- `CHROMA_TEST_MAX_BATCH_SIZE` is a batch limit lower than the one the server declares, like 300 on Chroma Cloud.
-- `CHROMA_TEST_DISTRIBUTED=true` says that the server is distributed Chroma, the engine behind Chroma Cloud, installed elsewhere: the tests use `WithDistributedChroma()` and expect what Chroma Cloud does, without its quotas.
+- `CHROMA_TEST_MAX_BATCH_SIZE` is a batch limit lower than the one the server declares, like the 300 of Chroma Cloud.
+- `CHROMA_TEST_DISTRIBUTED=true` says that the server is distributed Chroma, the engine behind Chroma Cloud, installed elsewhere: the tests use `WithDistributedChroma()` and expect the behavior of Chroma Cloud, without its quotas.
 - `CHROMA_TEST_OTHER_TENANTS=true` says that the server lets the tests create and look up other tenants and databases, like a server started for the tests.
 
 Each fixture deletes the collections and the databases its requests created, and nothing else. The tests that reset the server, create or look up other tenants and databases, or query an id that does not exist are skipped; with `CHROMA_TEST_OTHER_TENANTS=true` the ones of other tenants and databases run.

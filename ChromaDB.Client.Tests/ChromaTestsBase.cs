@@ -15,21 +15,21 @@ public abstract class ChromaTestsBase
 	private static readonly string? TestTenant = Environment.GetEnvironmentVariable("CHROMA_TEST_TENANT") is { Length: > 0 } tenant ? tenant : null;
 	private static readonly string? TestDatabase = Environment.GetEnvironmentVariable("CHROMA_TEST_DATABASE") is { Length: > 0 } database ? database : null;
 
-	// CHROMA_TEST_URI runs the tests against a server already running, like Chroma Cloud, instead of a container: CHROMA_TEST_TOKEN
+	// CHROMA_TEST_URI runs the tests against a server already running, like VecturaDB in the CI, instead of a container: CHROMA_TEST_TOKEN
 	// goes in X-Chroma-Token, CHROMA_TEST_TENANT and CHROMA_TEST_DATABASE are used as they are, not created, and the collections and
-	// databases a fixture creates are deleted at its end. CHROMA_TEST_MAX_BATCH_SIZE is a limit lower than the declared one, like 300 on Chroma Cloud.
+	// databases a fixture creates are deleted at its end. CHROMA_TEST_MAX_BATCH_SIZE is a limit lower than the declared one, like the 300 of Chroma Cloud.
 	private static readonly string? TestUri = Environment.GetEnvironmentVariable("CHROMA_TEST_URI") is { Length: > 0 } uri ? uri : null;
 	private static readonly string? TestToken = Environment.GetEnvironmentVariable("CHROMA_TEST_TOKEN") is { Length: > 0 } token ? token : null;
 	protected static readonly int? TestMaxBatchSize = int.TryParse(Environment.GetEnvironmentVariable("CHROMA_TEST_MAX_BATCH_SIZE"), out var size) ? size : null;
 	protected static bool RunningServer => TestUri is not null;
 	protected static bool ChromaCloud => TestUri?.Contains(".trychroma.com") == true;
 	// CHROMA_TEST_DISTRIBUTED=true says that the server already running is distributed Chroma, the engine behind Chroma Cloud, as the
-	// options of the tests do with WithDistributedChroma: it is expected to behave as Chroma Cloud does, without its quotas.
+	// options of the tests do with WithDistributedChroma: it is expected to behave as Chroma Cloud, without its quotas.
 	private static readonly bool TestDistributed = RunningServer && Environment.GetEnvironmentVariable("CHROMA_TEST_DISTRIBUTED") is "true";
 	protected static bool DistributedChroma => ChromaCloud || TestDistributed;
 
 	// The features the server declares in the server block of pre-flight-checks, like VecturaDB, read once: a server is expected to serve
-	// a feature it declares as Chroma Cloud does, without the quotas of Chroma Cloud. Chroma and Chroma Cloud send no block.
+	// a feature it declares as Chroma Cloud, without the quotas of Chroma Cloud. Chroma sends no block, and neither did Chroma Cloud.
 	private static IReadOnlyList<string>? _declaredFeatures;
 	private static bool Declares(string feature) => _declaredFeatures?.Contains(feature) == true;
 	// Sparse vector indexes, with BM25 and sparse vectors in metadata.
