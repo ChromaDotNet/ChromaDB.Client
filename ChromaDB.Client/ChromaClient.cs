@@ -202,7 +202,7 @@ public class ChromaClient : IDisposable
 		var hasSpann = configuration.TryGetProperty("spann", out var spann) && spann.ValueKind == System.Text.Json.JsonValueKind.Object;
 		if (settings.Hnsw is not null && !hasHnsw && hasSpann)
 		{
-			return "The collection has a SPANN index, as on distributed Chroma, the one Chroma Cloud runs on, which ignores HNSW settings: set Spann instead.";
+			return "The collection has a SPANN index, as on distributed Chroma, the engine behind Chroma Cloud, which ignores HNSW settings: set Spann instead.";
 		}
 		if (settings.Spann is not null && !hasSpann && hasHnsw)
 		{
@@ -492,7 +492,7 @@ public class ChromaClient : IDisposable
 
 	/// <summary>
 	/// A collection by its Chroma Resource Name, <c>&lt;tenant resource name&gt;:&lt;database&gt;:&lt;collection&gt;</c>, as in the
-	/// JavaScript client of Chroma: on distributed Chroma, the one Chroma Cloud runs on, once <c>UpdateTenantAsync</c> has given the
+	/// JavaScript client of Chroma: on distributed Chroma, the engine behind Chroma Cloud, once <c>UpdateTenantAsync</c> has given the
 	/// tenant its resource name. The operation is hidden in the OpenAPI description. On Chroma Cloud this request, sent with an API key
 	/// limited to one database and with an API key for the whole tenant, got <c>403</c>, also for a collection of that tenant.
 	/// </summary>
@@ -758,7 +758,7 @@ public class ChromaClient : IDisposable
 
 	/// <summary>
 	/// Whether the server takes sparse vector indexes, like the BM25 index of <c>WithBm25Index</c>: whether the client sends the indexes
-	/// added with <c>ifSupported</c>. Distributed Chroma, the one Chroma Cloud runs on, takes them: on Chroma Cloud, and elsewhere when
+	/// added with <c>ifSupported</c>. Distributed Chroma, the engine behind Chroma Cloud, takes them: on Chroma Cloud, and elsewhere when
 	/// the options name it with <c>WithDistributedChroma</c>. So do the servers that declare them in <c>pre-flight-checks</c>, like
 	/// VecturaDB. A single Chroma server does not. On Chroma Cloud the answer costs no request; on the other servers it comes from
 	/// <c>pre-flight-checks</c>, which the client asks once and again after two minutes, as the other things it learns about the server.
@@ -842,7 +842,7 @@ public class ChromaClient : IDisposable
 		});
 
 	/// <summary>
-	/// Sets the name of the tenant in the resource names of distributed Chroma, the one Chroma Cloud runs on, like the CRN of a collection.
+	/// Sets the name of the tenant in the resource names of distributed Chroma, the engine behind Chroma Cloud, like the CRN of a collection.
 	/// </summary>
 	/// <param name="name">The name of the tenant.</param>
 	/// <param name="resourceName">The resource name of the tenant, the first part of the CRNs of its collections.</param>

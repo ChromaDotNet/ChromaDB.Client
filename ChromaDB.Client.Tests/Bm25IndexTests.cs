@@ -77,7 +77,7 @@ public class Bm25IndexTests
 		Assert.That(server.Schemas, Is.EqualTo(new[] { schema, longKeySchema }));
 	}
 
-	// A server that the options call distributed Chroma, the one Chroma Cloud runs on, gets the indexes added with ifSupported, also
+	// A server that the options call distributed Chroma, the engine behind Chroma Cloud, gets the indexes added with ifSupported, also
 	// with a key beyond the quota of Chroma Cloud, which it does not have; also when its pre-flight-checks cannot be read. A server that
 	// says what it is in the server block, like VecturaDB, gets them as it declares them, whatever the options say.
 	[TestCase("""{"max_batch_size":100,"supports_base64_encoding":false}""", "title_bm25", "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk_bm25")]

@@ -43,7 +43,7 @@ jobs:
             api: v1
           - chroma: '1.5.9'
             pack: true
-          # VecturaDB, a single node with the features of distributed Chroma, the one Chroma Cloud runs on, tested with the expectations of
+          # VecturaDB, a single node with the features of distributed Chroma, the engine behind Chroma Cloud, tested with the expectations of
           # Chroma 1.5.9, which it is based on, and the features it declares in pre-flight-checks. A fixed preview: each new one comes with a
           # pull request. A chroma value of its own, so that the entry is a job of its own and is not merged into the one of 1.5.9.
           # second: the backup of one server restored into the other, both ways, with Chroma 1.5.9 started by the tests

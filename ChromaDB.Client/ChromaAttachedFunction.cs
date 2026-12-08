@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace ChromaDB.Client.Models;
 
 /// <summary>
-/// A function of distributed Chroma, the one Chroma Cloud runs on, attached to a collection, which writes its results to an output
+/// A function of distributed Chroma, the engine behind Chroma Cloud, attached to a collection, which writes its results to an output
 /// collection.
 /// <c>AttachFunctionAsync</c> fills <c>Id</c>, <c>Name</c> and <c>FunctionName</c>; <c>GetAttachedFunctionAsync</c> and
 /// <c>AddFunctionInputAsync</c> fill the rest too.

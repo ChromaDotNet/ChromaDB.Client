@@ -23,7 +23,7 @@ public abstract class ChromaTestsBase
 	protected static readonly int? TestMaxBatchSize = int.TryParse(Environment.GetEnvironmentVariable("CHROMA_TEST_MAX_BATCH_SIZE"), out var size) ? size : null;
 	protected static bool RunningServer => TestUri is not null;
 	protected static bool ChromaCloud => TestUri?.Contains(".trychroma.com") == true;
-	// CHROMA_TEST_DISTRIBUTED=true says that the server already running is distributed Chroma, the one Chroma Cloud runs on, as the
+	// CHROMA_TEST_DISTRIBUTED=true says that the server already running is distributed Chroma, the engine behind Chroma Cloud, as the
 	// options of the tests do with WithDistributedChroma: it is expected to behave as Chroma Cloud does, without its quotas.
 	private static readonly bool TestDistributed = RunningServer && Environment.GetEnvironmentVariable("CHROMA_TEST_DISTRIBUTED") is "true";
 	protected static bool DistributedChroma => ChromaCloud || TestDistributed;
