@@ -12,7 +12,7 @@ namespace ChromaDB.Client.Cli;
 // that took writes meanwhile, or a verification that found differences.
 internal static class Program
 {
-	// The servers the tests try, besides Chroma Cloud: with another one, distributed Chroma installed by yourself included, the command warns and goes on.
+	// The servers the tests try, and Chroma Cloud, whose backup was tested: with another one, distributed Chroma installed by yourself included, the command warns and goes on.
 	internal const string TestedChroma = "1.5.9";
 	internal const string TestedVecturaDb = "1.0.0-preview.11";
 
@@ -26,7 +26,7 @@ internal static class Program
 		var token = new Option<string?>("--token") { Description = "The API key or token, sent as X-Chroma-Token. Without it, the environment variable CHROMA_API_KEY, so that it stays out of the history of the shell." };
 		var tenant = new Option<string?>("--tenant") { Description = "The tenant. Without it, CHROMA_TENANT; on Chroma Cloud the one of the API key; otherwise default_tenant." };
 		var database = new Option<string?>("--database") { Description = "The database. Without it, CHROMA_DATABASE; on Chroma Cloud the one of the API key, when it has one; otherwise default_database." };
-		var distributed = new Option<bool>("--distributed") { Description = "The server is distributed Chroma, not on Chroma Cloud." };
+		var distributed = new Option<bool>("--distributed") { Description = "The server is distributed Chroma, the engine behind Chroma Cloud, installed by yourself." };
 		var collections = new Option<string[]>("--collections") { Description = "A collection of the backup, once for each one; without it, all of them." };
 		var saved_ = new Option<string[]>("--collections") { Description = "A collection to save, once for each one; or --all." };
 		var batch = new Option<int>("--batch") { Description = "The records of one request, from 1 to 300.", DefaultValueFactory = _ => 100 };
@@ -181,7 +181,7 @@ internal static class Program
 			return compared.Same ? 0 : 2;
 		}));
 
-		var root = new RootCommand("Backup, restore and verify of Chroma collections through the API, tested with Chroma 1.5.9, VecturaDB and Chroma Cloud. A backup of a server that takes writes meanwhile can hold records of different moments.")
+		var root = new RootCommand("Backup, restore and verify of Chroma collections through the API, tested with Chroma 1.5.9 and VecturaDB, and the backup of Chroma Cloud. A backup of a server that takes writes meanwhile can hold records of different moments.")
 		{
 			backup, restore, verify,
 		};
@@ -224,7 +224,7 @@ internal static class Program
 		}
 		if (options.IsDistributedChroma)
 		{
-			error.WriteLine("Distributed Chroma installed by yourself has not been tested with chromadotnet, which goes on: the tests use Chroma Cloud, which runs on distributed Chroma.");
+			error.WriteLine("Distributed Chroma installed by yourself has not been tested with chromadotnet, which goes on.");
 			return;
 		}
 		ChromaPreFlightChecks? preFlight = null;
@@ -247,7 +247,7 @@ internal static class Program
 		// Every Chroma 1.x answers 1.0.0, so 1.5.9 cannot be told from another 1.x: only Chroma 0.x gets the warning.
 		if (version.StartsWith("0.", StringComparison.Ordinal))
 		{
-			error.WriteLine($"Chroma {version} has not been tested with chromadotnet, which goes on: the tests use Chroma {TestedChroma}, VecturaDB {TestedVecturaDb} and Chroma Cloud. Every Chroma 1.x answers 1.0.0 as its version, so no warning tells one 1.x from another.");
+			error.WriteLine($"Chroma {version} has not been tested with chromadotnet, which goes on: the tests use Chroma {TestedChroma} and VecturaDB {TestedVecturaDb}. Every Chroma 1.x answers 1.0.0 as its version, so no warning tells one 1.x from another.");
 		}
 	}
 

@@ -12,7 +12,7 @@
 		<!-- -p:PackageIdPrefix=Name publishes the package as Name.Client.Backup. -->
 		<PackageId Condition="'$(PackageIdPrefix)' != ''">$(PackageIdPrefix).Client.Backup</PackageId>
 		<Authors>ChromaDotNet contributors</Authors>
-		<PackageDescription>Backup and restore of Chroma collections through the API, for ChromaDotNet.Client: a zip file with the collections, their configuration and schema, and their records. Tested with Chroma 1.5.9, VecturaDB and Chroma Cloud. Independent project. Not affiliated with, endorsed by or sponsored by Chroma Inc. CHROMA is a registered trademark of Chroma Inc., used here only to describe compatibility.</PackageDescription>
+		<PackageDescription>Backup and restore of Chroma collections through the API, for ChromaDotNet.Client: a zip file with the collections, their configuration and schema, and their records. Tested with Chroma 1.5.9 and VecturaDB, and the backup of Chroma Cloud. Independent project. Not affiliated with, endorsed by or sponsored by Chroma Inc. CHROMA is a registered trademark of Chroma Inc., used here only to describe compatibility.</PackageDescription>
 		<PackageTags>chroma chromadb vector-database chroma-cloud backup restore</PackageTags>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<!-- The logo of ChromaDotNet goes only in the packages published with -p:PackageIdPrefix. -->
