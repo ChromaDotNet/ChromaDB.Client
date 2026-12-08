@@ -10,8 +10,8 @@ public enum ChromaSparseIndexAlgorithm
 	/// </summary>
 	Wand,
 	/// <summary>
-	/// MaxScore, <c>max_score</c>: distributed Chroma, the engine behind Chroma Cloud, and VecturaDB keep it in the schema, Chroma Cloud for
-	/// the tenants that have it.
+	/// MaxScore, <c>max_score</c>: distributed Chroma, the engine behind Chroma Cloud, and VecturaDB keep it in the schema, as Chroma Cloud did for
+	/// the tenants that had it.
 	/// </summary>
 	MaxScore,
 }

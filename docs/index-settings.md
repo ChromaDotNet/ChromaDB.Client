@@ -12,7 +12,7 @@ Console.WriteLine(collection.Space);
 
 `ChromaSpace` is `L2` (Chroma's default), `Cosine` or `InnerProduct`. The client sends it as the `hnsw:space` metadata (KD-44 in [docs/COMPATIBILITY.md](COMPATIBILITY.md)). `GetOrCreateCollectionAsync` takes a `ChromaCollectionDefinition` too. A collection that exists keeps its space, so `GetOrCreateCollectionAsync` throws a `ChromaException` when it has another space than the definition asks for; [docs/COMPATIBILITY.md](COMPATIBILITY.md) says how on the 0.x servers.
 
-`ChromaCollection.Space` reads the space back from that metadata, or from the configuration that Chroma 1.0.6 and later and Chroma Cloud send. On Chroma 0.x, which keeps the space only in that metadata, a collection without it uses `l2`, the default of Chroma, and `Space` is `L2`: the client asks the version of the server for that. It is null for a collection created without the `hnsw:space` metadata on Chroma 1.0.0 to 1.0.5, which report `l2` also for the ones that use another space (KD-50 in [docs/COMPATIBILITY.md](COMPATIBILITY.md)): there the space checks let it pass, so use Chroma 1.0.6 or later. `ChromaCollection.ConfigurationJson` holds the configuration as the server sends it.
+`ChromaCollection.Space` reads the space back from that metadata, or from the configuration that Chroma 1.0.6 and later send, as Chroma Cloud did. On Chroma 0.x, which keeps the space only in that metadata, a collection without it uses `l2`, the default of Chroma, and `Space` is `L2`: the client asks the version of the server for that. It is null for a collection created without the `hnsw:space` metadata on Chroma 1.0.0 to 1.0.5, which report `l2` also for the ones that use another space (KD-50 in [docs/COMPATIBILITY.md](COMPATIBILITY.md)): there the space checks let it pass, so use Chroma 1.0.6 or later. `ChromaCollection.ConfigurationJson` holds the configuration as the server sends it.
 
 The configuration of a new collection also takes the settings of its vector index and the embedding function it declares:
 
@@ -58,7 +58,7 @@ The versions that apply them are in [COMPATIBILITY.md](COMPATIBILITY.md).
 
 The client recognizes those versions from the configuration they send with the collection, and throws a `ChromaException` without sending the request.
 
-The settings must be those of the index of the collection: `Hnsw` on a single Chroma server, `Spann` on distributed Chroma, the engine behind Chroma Cloud. Chroma Cloud answers `500` to `Hnsw` settings, and a single server accepts `Spann` settings without applying them. So for the settings of the other index, the client throws a `ChromaException` without sending them. On Chroma Cloud:
+The settings must be those of the index of the collection: `Hnsw` on a single Chroma server, `Spann` on distributed Chroma, the engine behind Chroma Cloud. Chroma Cloud answered `500` to `Hnsw` settings, and a single server accepts `Spann` settings without applying them. So for the settings of the other index, the client throws a `ChromaException` without sending them. On Chroma Cloud:
 
 ```csharp
 await collectionClient.ModifyConfigurationAsync(new() { Spann = new() { SearchNprobe = 32 } });

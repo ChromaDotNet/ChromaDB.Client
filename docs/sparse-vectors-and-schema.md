@@ -23,7 +23,7 @@ var results = await collectionClient.SearchAsync(new ChromaSearch { Rank = Chrom
   - the servers that store them: [COMPATIBILITY.md](COMPATIBILITY.md);
   - Chroma 0.x would drop them without an error, so the client throws a `ChromaException` before sending them.
 - **`ChromaCollectionSchema`** declares the indexes of a new collection:
-  - With `bm25`, the server applies the inverse document frequency of BM25. A source key needs an embedding function, because Chroma Cloud rejects one without the other.
+  - With `bm25`, the server applies the inverse document frequency of BM25. A source key needs an embedding function, because Chroma Cloud rejected one without the other.
   - `ChromaEmbeddingFunctionReference.ChromaBm25()` declares the BM25 function of Chroma with the settings of its Python client, so the clients that know it compute the vectors.
   - `ChromaCollection.SparseVectorIndexes` and `ChromaCollection.SchemaJson` read it back. `EmbeddingFunctionConfig` of an index holds the settings of its function, and `Bm25Function` the `ChromaBm25` with those settings. `FindBm25Index(sourceKey)` returns the BM25 index on the text of a key, like `#document`, or null.
   - `WithBm25Index(sourceKey)` declares a BM25 index with `chroma_bm25` on the text of a metadata key or of the documents, on the key named after the source, like `title_bm25` or `document_bm25`. With `ifSupported: true` the client sends it to Chroma Cloud, to distributed Chroma that the options name with `WithDistributedChroma()` ([connecting.md](connecting.md#distributed-chroma)) and to the servers that declare sparse vector indexes in `pre-flight-checks`, like VecturaDB, and creates the collection without it on the other servers, which reject it, and on Chroma Cloud when the key is longer than 36 bytes. A write that gives that key a value other than a sparse vector throws an `ArgumentException`. `FindBm25IndexAsync(sourceKey)` of a collection client finds the index, and for the document copy key also the one on the documents.
@@ -42,7 +42,7 @@ var results = await collectionClient.SearchAsync(new ChromaSearch { Rank = Chrom
   ```
 
 - **In the schema of distributed Chroma, the engine behind Chroma Cloud:**
-  - the algorithm of a sparse vector index, `WithSparseVectorIndex(key, ChromaSparseIndexAlgorithm.MaxScore, ...)`, which `ChromaSparseVectorIndex.Algorithm` reads back: distributed Chroma and VecturaDB keep it in the schema, Chroma Cloud for the tenants that have it;
+  - the algorithm of a sparse vector index, `WithSparseVectorIndex(key, ChromaSparseIndexAlgorithm.MaxScore, ...)`, which `ChromaSparseVectorIndex.Algorithm` reads back: distributed Chroma and VecturaDB keep it in the schema, as Chroma Cloud did for the tenants that had it;
   - a customer-managed key of Google Cloud KMS, `WithGcpCmek("projects/.../locations/.../keyRings/.../cryptoKeys/...")`, like `set_cmek` of the Python client: distributed Chroma keeps it in the schema, also a key that does not exist.
 - **The space with a schema:** `Configuration = new() { Space = ... }` goes in the schema, on `#embedding`, as `create_index(VectorIndexConfig(space=...))` of the Python client writes it, and not in the `hnsw:space` metadata. Chroma rejects the two together: "Cannot set both collection config and schema simultaneously".
 - **Where the schema works:**

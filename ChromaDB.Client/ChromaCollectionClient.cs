@@ -2485,7 +2485,7 @@ public class ChromaCollectionClient
 	/// Changes the settings of the index, like <c>ef_search</c>. Chroma 1.0.6 and later apply them; the earlier
 	/// versions answer without applying them, so on them the client throws a <c>ChromaException</c> before sending the
 	/// request. The settings must be those of the index of the collection: HNSW on a single server, SPANN on Chroma
-	/// Cloud. Chroma Cloud answers 500 to HNSW settings, and a single server answers without applying SPANN settings:
+	/// Cloud. Chroma Cloud answered 500 to HNSW settings, and a single server answers without applying SPANN settings:
 	/// the client throws before both.
 	/// </summary>
 	/// <param name="configuration">The settings of the index to change.</param>

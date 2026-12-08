@@ -48,8 +48,8 @@ public class ChromaSpannConfiguration
 	public int? ReassignNeighborCount { get; init; }
 
 	/// <summary>
-	/// The <c>search_rng_epsilon</c> setting. It goes in the schema of the collection, the only place Chroma takes it: Chroma Cloud,
-	/// or Chroma 1.3.0 and later.
+	/// The <c>search_rng_epsilon</c> setting. It goes in the schema of the collection, the only place Chroma 1.3.0 and later take it,
+	/// as Chroma Cloud did.
 	/// </summary>
 	public double? SearchRngEpsilon { get; init; }
 

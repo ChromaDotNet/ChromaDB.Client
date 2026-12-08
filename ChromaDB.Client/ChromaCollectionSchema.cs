@@ -34,7 +34,7 @@ public sealed class ChromaCollectionSchema
 	/// A copy of the schema with a sparse vector index on the metadata key, which holds the sparse vectors of the records, like
 	/// their BM25 vectors. <c>sourceKey</c> is the key of the text they come from, like <c>ChromaSearchKeys.Document</c>; with
 	/// <c>bm25</c> the server applies the inverse document frequency of BM25 to them. <c>sourceKey</c> needs <c>embeddingFunction</c>, as
-	/// Chroma Cloud rejects one without the other: then it throws an <c>ArgumentException</c>. Distributed Chroma, the engine behind Chroma
+	/// Chroma Cloud rejected one without the other: then it throws an <c>ArgumentException</c>. Distributed Chroma, the engine behind Chroma
 	/// Cloud, has sparse vector indexes, and so do the servers that declare them in <c>pre-flight-checks</c>, like VecturaDB: Chroma on a
 	/// single server rejects them.
 	/// </summary>
@@ -68,7 +68,7 @@ public sealed class ChromaCollectionSchema
 
 	/// <summary>
 	/// The same as the overload without <c>algorithm</c>, with the algorithm of the index: distributed Chroma, the engine behind Chroma
-	/// Cloud, and VecturaDB keep <c>MaxScore</c> in the schema, Chroma Cloud for the tenants that have it; <c>Wand</c> is the default.
+	/// Cloud, and VecturaDB keep <c>MaxScore</c> in the schema, as Chroma Cloud did for the tenants that had it; <c>Wand</c> is the default.
 	/// </summary>
 	/// <param name="key">The metadata key that holds the sparse vectors.</param>
 	/// <param name="algorithm">The algorithm of the index.</param>
@@ -80,7 +80,7 @@ public sealed class ChromaCollectionSchema
 	{
 		if (sourceKey is not null && embeddingFunction is null)
 		{
-			throw new ArgumentException("A source key needs an embedding function: Chroma Cloud rejects one without the other.", nameof(embeddingFunction));
+			throw new ArgumentException("A source key needs an embedding function: Chroma Cloud rejected one without the other.", nameof(embeddingFunction));
 		}
 		var config = new Dictionary<string, object>();
 		if (embeddingFunction is not null)
