@@ -390,7 +390,7 @@ public class ChromaConfigurationOptions
 
 	/// <summary>
 	/// Batches of at most <c>maxBatchSize</c> records, or of the <c>max_batch_size</c> of the server if smaller. For a server whose
-	/// limit differs from the one it declares, like Chroma Cloud, which declares 1000 but takes 300 records per write by default.
+	/// limit differs from the one it declares, like Chroma Cloud, which declared 1000 but took 300 records per write by default.
 	/// </summary>
 	/// <param name="maxBatchSize">The most records in a request.</param>
 	/// <returns>The new options; these do not change.</returns>

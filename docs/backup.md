@@ -23,7 +23,7 @@ chromadotnet restore --url http://localhost:8001 --in backup.zip
 - `--collections <name>`, once for each collection, in place of `--all`; in `restore` and `verify`, some of the collections of the file.
 - `--token`, or the environment variable `CHROMA_API_KEY`, so that the key stays out of the history of the shell. `--tenant` and `--database`, or `CHROMA_TENANT` and `CHROMA_DATABASE`; on Chroma Cloud without a tenant, the tenant and the database of the API key.
 - `--distributed` for distributed Chroma that is not Chroma Cloud.
-- `--batch`, the records of one request, 100 by default and at most 300, the most that Chroma Cloud answers; `--concurrent`, the gets of a backup at the same time, 5 by default.
+- `--batch`, the records of one request, 100 by default and at most 300, the most that Chroma Cloud answered; `--concurrent`, the gets of a backup at the same time, 5 by default.
 
 ### Without .NET
 
